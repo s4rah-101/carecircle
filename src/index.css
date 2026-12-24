@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-page: #06102f;
+  --color-ink: #f3f7ff;
+  --color-muted: #c3d0ee;
+  --color-line: #ffffff26;
+  /* Panels let the background glow through; "solid" is for bars that content scrolls under. */
+  --color-panel: #ffffff14;
+  --color-panel-strong: #7fb4ff2e;
+  --color-solid: #0b1a45;
+  --color-field: #050d2899;
+  --color-accent: #86dcec;
+  --color-marigold: #ffc46b;
+  --color-alert: #ffcdc4;
+  --color-alert-soft: #ff5c4629;
+  --color-danger: #b23a2c;
+}
+
+@layer base {
+  /* Slightly larger than usual: some family members will need it. */
+  html {
+    font-size: 17px;
+    color-scheme: dark;
+    background: var(--color-page);
+  }
+  body {
+    @apply font-sans text-ink antialiased;
+  }
+  /* A fixed layer rather than background-attachment, which stutters on phones. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60rem 34rem at 88% -8%, #4a86cf66, transparent 65%),
+      radial-gradient(44rem 34rem at -12% 48%, #2c5fae80, transparent 68%),
+      linear-gradient(180deg, #0a1a4a, #06102f 60%, #040a22);
+  }
+  option {
+    background: var(--color-solid);
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-marigold;
+  }
+}
+
+/* Over the photo, panels need to be nearly solid for text to stay easy to read. */
+.on-photo {
+  --color-panel: #0b1a45e0;
+  --color-panel-strong: #17336fe6;
+}
+
+@utility bg-action {
+  background-image: linear-gradient(100deg, #2560b4, #1b7a87);
+}
