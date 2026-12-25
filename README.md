@@ -1,9 +1,56 @@
 # CareCircle
 
-Care together. Stay connected.
+> **A home caregiver like Meena, who speaks Hindi or Gujarati and would rather talk than type on her low-cost phone, struggles to tell her patient's scattered family what she noticed each day, which costs the family hours of repeated calls and lets small warning signs, bills and visits slip by.**
 
-A shared space for families looking after an elderly parent.
-React + Tailwind, with Supabase for accounts and data.
+She speaks one line in her own language. The AI turns everyone's notes into a short summary that each family member can read or hear in theirs, and every line opens the note it came from.
+
+**Live demo:** https://s4rah-101.github.io/carecircle/
+
+Built for Hack4Hack Code Clash 2026, Round 2: AI for Bharat.
+
+## Try it in two minutes
+
+No test login is needed. Any made-up email works, and there is no confirmation email. **Please enter made-up details only.**
+
+1. Open the live demo, choose a language, and press **Create account**.
+2. Start a circle for a made-up parent, for example "Papa".
+3. Press **Write a note**. Press **Speak** (best in Chrome) and talk in Hindi, English or a mix, or paste these sample notes one at a time:
+
+       Aaj Papa ne aadha lunch chhoda, bole bhookh nahi hai.
+       शाम को थोड़े थके हुए लगे, इसलिए टहलने नहीं गए।
+       Called him at night. He was cheerful and asked for the photo album.
+
+4. On Home, open the pink **Papa's day** tile and press **Write today's summary**. It usually takes 3 to 9 seconds.
+5. Tap any line to see the note it came from. Then change the language at the top of the page and open the summary again.
+
+To see the family side, create a second account in a private window and join with the code on the **Circle** page.
+
+## What is real and what is not
+
+| Real and working | Not real, or not finished |
+| --- | --- |
+| Accounts, circles, tasks, visits, journal and memory book, saved in a live database | The family in our pitch (Papa, Sarah, Rahul, Meena) and all their records are made up |
+| AI summaries by Google Gemini, called from our server function | Summaries need the internet. The app does not work offline |
+| Speaking a note, and hearing a summary, through the browser's own speech tools | Speech quality depends on the browser and phone. We have not measured it |
+| The whole app in English and nine Indian languages, and AI translation of summaries | The app's translations are a first draft and still need fluent speakers to check them |
+| Access rules that keep each family's records private, with automated tests | Email confirmation is off so that judges can get in quickly |
+
+There are no mock screens.
+
+## How the AI is used, and kept honest
+
+- **It does the reading.** Notes arrive in any language or a mix. Gemini turns a day or week of them into a few plain lines, and picks out notes worth reading in full.
+- **Every line has a source.** A line that doesn't point to a real note is dropped by our code, not left to the AI.
+- **It doesn't diagnose or advise.** Lines that match our medical-wording filter are dropped. No filter is perfect, which is why the original note is one tap away.
+- **When it can't answer, it says so.** If the AI is busy or its reply fails the checks, the family sees the notes themselves, or the earlier summary.
+- **Translations are checked too.** One with a missing line, the wrong script or added medical wording is refused, and the English stays.
+- **Speed and cost.** We use a small, fast Gemini model with a second one as backup. Each summary and translation is saved, so opening it again costs nothing.
+
+## Tech used
+
+React 19, TypeScript, Vite and Tailwind CSS for the website. Supabase for login, the Postgres database, its row-level access rules and the server function. Google Gemini for summaries and translations. The browser's Web Speech tools for voice. GitHub Pages for hosting. Built with help from Claude Code, an AI coding assistant.
+
+# Run it yourself
 
 ## Set up Supabase (once)
 
