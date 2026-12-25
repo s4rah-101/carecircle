@@ -13,7 +13,12 @@ type CircleState = {
   /** Refetch; pass an id to switch to that circle as well. */
   reload: (circleId?: string) => Promise<void>
   nameOf: (userId: string | null) => string
+  /** Each member's own colour, by the order they joined. */
+  colourOf: (userId: string | null) => string
 }
+
+const COLOURS = ['#f4bd78', '#f08fa9', '#7fd0a8', '#7fb8ec', '#b9a3f2', '#e8e07f']
+const GONE = '#9aa0b8'
 
 const CircleContext = createContext<CircleState | null>(null)
 
@@ -47,7 +52,7 @@ async function fetchCircles(userId: string, wantedId: string | null) {
 export function CircleProvider({ children }: { children: ReactNode }) {
   const userId = useAuth().user!.id
   const storageKey = `carecircle:current:${userId}`
-  const [state, setState] = useState<Omit<CircleState, 'reload' | 'nameOf'>>({
+  const [state, setState] = useState<Omit<CircleState, 'reload' | 'nameOf' | 'colourOf'>>({
     status: 'loading',
     memberships: [],
     current: null,
@@ -77,7 +82,12 @@ export function CircleProvider({ children }: { children: ReactNode }) {
   const nameOf = (id: string | null) =>
     state.members.find((m) => m.user_id === id)?.full_name ?? 'A former member'
 
-  return <CircleContext value={{ ...state, reload, nameOf }}>{children}</CircleContext>
+  const colourOf = (id: string | null) => {
+    const place = state.members.findIndex((m) => m.user_id === id)
+    return place < 0 ? GONE : COLOURS[place % COLOURS.length]
+  }
+
+  return <CircleContext value={{ ...state, reload, nameOf, colourOf }}>{children}</CircleContext>
 }
 
 export function useCircle() {

@@ -1,5 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { type CarePulse, type Entry, indiaDay, INSTRUCTIONS, modelInput, type Period, periodStart, SCHEMA, writeUp } from './core.ts'
+import {
+  type CarePulse, type Entry, indiaDay, INSTRUCTIONS, isTranslated, modelInput, type Period, periodStart,
+  readTranslation, SCHEMA, translateInstructions, TRANSLATION_SCHEMA, translationInput, writeUp,
+} from './core.ts'
 
 // Tried in turn while a model is busy, slow or fails. Busy spells are often short.
 const ATTEMPTS = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.5-flash-lite']
@@ -13,7 +16,7 @@ export type Config = {
 }
 
 /** Returns the model's JSON text, or null if no model could answer. */
-export async function askGemini(entries: Entry[], config: Config): Promise<string | null> {
+export async function askGemini(system_instruction: string, input: string, schema: object, config: Config): Promise<string | null> {
   if (!config.geminiKey) {
     console.error('CarePulse: GEMINI_API_KEY is not set')
     return null
@@ -26,12 +29,12 @@ export async function askGemini(entries: Entry[], config: Config): Promise<strin
         signal: AbortSignal.timeout(8_000),
         body: JSON.stringify({
           model,
-          system_instruction: INSTRUCTIONS,
-          input: modelInput(entries),
+          system_instruction,
+          input,
           // Ask Google not to keep the request for later turns.
           store: false,
           generation_config: { thinking_level: 'low' },
-          response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
+          response_format: { type: 'text', mime_type: 'application/json', schema },
         }),
       })
       if (!response.ok) {
@@ -67,9 +70,11 @@ export function createHandler(config: Config) {
     const input = await request.json().catch(() => null)
     const circleId = input?.circle_id
     const period = input?.period as Period
+    const language = input?.language
     if (typeof circleId !== 'string' || !/^[0-9a-f-]{36}$/i.test(circleId) || !['daily', 'weekly'].includes(period)) {
       return reply(400, { error: 'Unknown circle or period.' })
     }
+    if (language !== undefined && !isTranslated(language)) return reply(400, { error: 'Unknown language.' })
 
     // Everything is read as the person asking, so the access rules decide what
     // they can summarise. An outsider sees no members and stops here.
@@ -86,6 +91,30 @@ export function createHandler(config: Config) {
 
     const now = new Date()
     const start = periodStart(period, now)
+
+    if (language) {
+      // Translates the summary already saved, which the person asking can read.
+      const summary = await asCaller.from('carepulse_summaries').select('content, generated_at')
+        .eq('circle_id', circleId).eq('period', period).eq('period_start', indiaDay(start)).maybeSingle()
+      if (summary.error) return reply(500, { error: 'The summary could not be read.' })
+      const pulse = summary.data?.content as CarePulse | undefined
+      if (pulse?.written_by !== 'ai') return reply(404, { error: 'There is no AI summary to translate.' })
+      if (pulse.translations?.[language]) return reply(200, { translated: true })
+
+      const answer = await askGemini(translateInstructions(language), translationInput(pulse), TRANSLATION_SCHEMA, config)
+      const translation = readTranslation(answer, pulse, language)
+      if (!translation) return reply(502, { error: 'The summary could not be translated.' })
+      // Only onto the same summary: it may have been rewritten or removed meanwhile.
+      const updated = await createClient(config.url, config.secretKey, options)
+        .from('carepulse_summaries')
+        .update({ content: { ...pulse, translations: { ...pulse.translations, [language]: translation } } })
+        .eq('circle_id', circleId).eq('period', period).eq('period_start', indiaDay(start))
+        .eq('generated_at', summary.data!.generated_at)
+        .select('id')
+      if (updated.error || !updated.data.length) return reply(409, { error: 'The summary changed. Try again.' })
+      return reply(200, { translated: true })
+    }
+
     const entries = await asCaller.from('journal_entries').select('id, author_id, category, body, created_at')
       .eq('circle_id', circleId).gte('created_at', start.toISOString())
       .order('created_at', { ascending: false }).limit(100)
@@ -99,7 +128,7 @@ export function createHandler(config: Config) {
       author: people.get(author_id)?.name ?? 'Someone',
       role: people.get(author_id)?.role ?? 'former member',
     }))
-    const content: CarePulse = writeUp(journal.length ? await askGemini(journal, config) : null, journal)
+    const content: CarePulse = writeUp(journal.length ? await askGemini(INSTRUCTIONS, modelInput(journal), SCHEMA, config) : null, journal)
 
     if (content.written_by === 'quotes') {
       // Quotes are for when there is nothing better. Keep an earlier AI summary.
@@ -109,7 +138,7 @@ export function createHandler(config: Config) {
     }
 
     // People can only read summaries, so saving one needs the server's own key.
-    // This is its only use, and only after the membership check above.
+    // It is used only for summaries, and only after the membership check above.
     const saved = await createClient(config.url, config.secretKey, options)
       .from('carepulse_summaries')
       .upsert(

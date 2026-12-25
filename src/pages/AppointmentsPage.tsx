@@ -42,7 +42,7 @@ export function AppointmentsPage({ current }: { current: Membership }) {
     }
     return (
       <>
-        <h1 className="mb-6 text-3xl font-bold">{visit ? 'Edit visit' : 'Add a visit'}</h1>
+        <h1 className="mb-6 text-3xl font-semibold">{visit ? 'Edit visit' : 'Add a visit'}</h1>
         <RecordForm
           submitLabel={visit ? 'Save changes' : 'Add visit'}
           onCancel={() => setEditing(null)}
@@ -88,9 +88,9 @@ export function AppointmentsPage({ current }: { current: Membership }) {
   const days = (visits: Appointment[]) => (
     <div className="space-y-5">
       {groupByDay(visits, (v) => v.starts_at).map(({ day, items }) => (
-        <section key={day}>
-          <h3 className="mb-2 font-bold">{formatDay(items[0].starts_at)}</h3>
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-panel">
+        <section key={day} className="animate-rise">
+          <h3 className="mb-2 font-semibold text-muted">{formatDay(items[0].starts_at)}</h3>
+          <ul className="card divide-y divide-line rounded-2xl">
             {items.map((visit) => (
               <li key={visit.id} className="flex items-start justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 wrap-break-word">
@@ -124,11 +124,11 @@ export function AppointmentsPage({ current }: { current: Membership }) {
             {data.upcoming.length ? (
               days(data.upcoming)
             ) : (
-              <p className="rounded-2xl bg-panel-strong p-5">Nothing coming up. Add doctor’s appointments and check-ups here.</p>
+              <p className="card animate-rise rounded-2xl p-5">Nothing coming up. Add doctor’s appointments and check-ups here.</p>
             )}
             {data.past.length > 0 && (
               <details>
-                <summary className="min-h-12 cursor-pointer text-xl font-bold">Past visits</summary>
+                <summary className="min-h-12 cursor-pointer text-xl font-semibold">Past visits</summary>
                 <div className="mt-3">{days(data.past)}</div>
               </details>
             )}

@@ -11,7 +11,7 @@ const OUTSIDER = '00000000-0000-4000-8000-000000000004' // coordinates family B
 
 const TABLES = [
   'care_circles', 'circle_members', 'circle_invites', 'appointments',
-  'care_tasks', 'journal_entries', 'carepulse_summaries',
+  'care_tasks', 'journal_entries', 'carepulse_summaries', 'stories',
 ]
 
 let db: PGlite
@@ -44,7 +44,7 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant all on functions to anon, authenticated;
   `)
-  for (const file of ['0001_foundation.sql', '0002_carepulse.sql']) {
+  for (const file of ['0001_foundation.sql', '0002_carepulse.sql', '0003_stories.sql']) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'))
   }
 
@@ -61,6 +61,7 @@ beforeAll(async () => {
   await as(SARAH, `insert into care_tasks (circle_id, title, assignee_id) values ($1, 'Collect medicines', $2)`, [circleA, RAHUL])
   await as(MEENA, `insert into journal_entries (circle_id, body) values ($1, 'Seemed more tired than usual')`, [circleA])
   await db.query(`insert into carepulse_summaries (circle_id, period, period_start, content) values ($1, 'daily', current_date, '{}')`, [circleA])
+  await as(MEENA, `insert into stories (circle_id, question, answer) values ($1, 'First job?', 'The railways')`, [circleA])
 })
 
 describe('inside one circle', () => {
@@ -73,7 +74,7 @@ describe('inside one circle', () => {
     ])
   })
 
-  it.each(['appointments', 'care_tasks', 'journal_entries', 'carepulse_summaries'])('all members see %s', async (table) => {
+  it.each(['appointments', 'care_tasks', 'journal_entries', 'carepulse_summaries', 'stories'])('all members see %s', async (table) => {
     for (const user of [SARAH, RAHUL, MEENA]) {
       expect((await as(user, `select * from ${table}`)).rows).toHaveLength(1)
     }
@@ -99,6 +100,14 @@ describe('inside one circle', () => {
   it('does not let anyone post as someone else or fake a completion', async () => {
     await expect(as(RAHUL, `insert into journal_entries (circle_id, author_id, body) values ($1, $2, 'fake')`, [circleA, MEENA])).rejects.toThrow(/permission denied/)
     await expect(as(RAHUL, `update care_tasks set completed_by = $1`, [SARAH])).rejects.toThrow(/permission denied/)
+  })
+
+  it('only the person who saved a story can delete it, and nobody can rewrite it', async () => {
+    await expect(as(MEENA, `update stories set answer = 'x'`)).rejects.toThrow(/permission denied/)
+    await expect(as(RAHUL, `insert into stories (circle_id, author_id, question, answer) values ($1, $2, 'x', 'x')`, [circleA, MEENA])).rejects.toThrow(/permission denied/)
+    expect((await as(SARAH, 'delete from stories')).affectedRows).toBe(0)
+    const { rows } = await as<{ id: string }>(RAHUL, `insert into stories (circle_id, question, answer) values ($1, 'x', 'x') returning id`, [circleA])
+    expect((await as(RAHUL, 'delete from stories where id = $1', [rows[0].id])).affectedRows).toBe(1)
   })
 
   it('does not let members promote themselves', async () => {
@@ -127,6 +136,7 @@ describe('across families', () => {
       `insert into care_tasks (circle_id, title) values ($1, 'x')`,
       `insert into journal_entries (circle_id, body) values ($1, 'x')`,
       `insert into appointments (circle_id, title, starts_at) values ($1, 'x', now())`,
+      `insert into stories (circle_id, question, answer) values ($1, 'x', 'x')`,
     ]) {
       await expect(as(OUTSIDER, sql, [circleA])).rejects.toThrow(/row-level security/)
     }
@@ -135,7 +145,7 @@ describe('across families', () => {
 
   it('another family cannot change or delete circle A\'s records', async () => {
     expect((await as(OUTSIDER, `update care_tasks set title = 'x' where circle_id = $1`, [circleA])).affectedRows).toBe(0)
-    for (const table of ['care_tasks', 'journal_entries', 'appointments', 'circle_members']) {
+    for (const table of ['care_tasks', 'journal_entries', 'appointments', 'circle_members', 'stories']) {
       expect((await as(OUTSIDER, `delete from ${table} where circle_id = $1`, [circleA])).affectedRows).toBe(0)
     }
   })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { periodStartDay } from '../../src/lib/dates.ts'
-import { type Entry, indiaDay, modelInput, periodStart, writeUp } from '../functions/carepulse/core.ts'
+import { type Entry, indiaDay, modelInput, periodStart, readTranslation, translationInput, writeUp } from '../functions/carepulse/core.ts'
 
 const entry = (id: string, body: string, author = 'Meena Test'): Entry => ({
   id, body, author, role: 'caregiver', category: 'observation', created_at: '2026-12-24T06:00:00Z',
@@ -89,4 +89,33 @@ it('sends first names only, and no ids', () => {
   expect(sent).toContain('Meena (caregiver)')
   expect(sent).not.toContain('Meena Test')
   expect(sent).not.toContain('id-tired')
+})
+
+describe('translations', () => {
+  const pulse = writeUp(reply([{ text: 'He ate all of his lunch.', refs: ['J2'] }], [GOOD]), ENTRIES)
+  const [ATE, TIRED_HI] = ['उन्होंने पूरा खाना खाया।', 'मीना ने बताया कि वे ज़्यादा थके लग रहे थे।']
+  const lines = (...texts: string[]) => JSON.stringify({ lines: texts.map((text, i) => ({ ref: `L${i + 1}`, text })) })
+
+  it('keeps each line in its place, even if the reply is out of order', () => {
+    const mixed = JSON.stringify({ lines: [{ ref: 'L2', text: TIRED_HI }, { ref: 'L1', text: ATE }] })
+    expect(readTranslation(mixed, pulse, 'hi')).toEqual({ journal: [ATE], review: [TIRED_HI] })
+    expect(readTranslation(lines('તેમણે બધું જમવાનું ખાધું.', 'મીનાએ કહ્યું કે તેઓ વધારે થાકેલા લાગતા હતા.'), pulse, 'gu')).not.toBeNull()
+  })
+
+  it.each([
+    ['no reply', null],
+    ['a missing line', lines(ATE)],
+    ['an extra line', lines(ATE, TIRED_HI, ATE)],
+    ['a repeated line', JSON.stringify({ lines: [{ ref: 'L1', text: ATE }, { ref: 'L1', text: ATE }] })],
+    ['a line left in English', lines(ATE, GOOD.text)],
+    ['the wrong script', lines(ATE, 'મીનાએ કહ્યું કે તેઓ થાકેલા હતા.')],
+    ['added advice', lines(ATE, `${TIRED_HI} डॉक्टर की सलाह लें।`)],
+    ['added urgency', lines(ATE, 'यह गंभीर है।')],
+  ])('refuses the whole translation for %s', (_name, raw) => {
+    expect(readTranslation(raw, pulse, 'hi')).toBeNull()
+  })
+
+  it('sends only the approved lines', () => {
+    expect(JSON.parse(translationInput(pulse))).toEqual([{ ref: 'L1', text: 'He ate all of his lunch.' }, { ref: 'L2', text: GOOD.text }])
+  })
 })

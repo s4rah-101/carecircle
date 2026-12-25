@@ -8,7 +8,7 @@ export function useTaskToggle(reload: () => Promise<void>) {
   const [saving, setSaving] = useState('')
   const [error, setError] = useState('')
 
-  async function toggle(task: CareTask) {
+  async function toggle(task: Pick<CareTask, 'id' | 'status'>) {
     setSaving(task.id)
     setError('')
     const status = task.status === 'done' ? 'pending' : 'done'

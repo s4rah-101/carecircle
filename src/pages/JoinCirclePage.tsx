@@ -36,7 +36,7 @@ export function JoinCirclePage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Join a care circle</h1>
+      <h1 className="text-3xl font-semibold">Join a care circle</h1>
       <p className="mt-2 mb-6 text-lg text-muted">Ask whoever started the circle for its code.</p>
       <form onSubmit={submit} className="space-y-6">
         <Field label="Circle code" hint="8 letters and numbers" name="code" required maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-2345" className="text-xl tracking-widest uppercase" />

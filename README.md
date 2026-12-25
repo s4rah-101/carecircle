@@ -56,7 +56,7 @@ Supabase moves its dashboard menus around now and then, so names may differ slig
 
 To set it up on a Supabase project:
 
-1. Run `supabase/migrations/0002_carepulse.sql` in the SQL editor, after `0001_foundation.sql`.
+1. Run `supabase/migrations/0002_carepulse.sql` and then `0003_stories.sql` in the SQL editor, after `0001_foundation.sql`. Run each only once.
 2. Add a secret named `GEMINI_API_KEY` under Edge Functions > Secrets. Never put it in `.env.local`.
 3. Deploy the three files in `supabase/functions/carepulse` as a function named `carepulse`, leaving JWT verification on.
 
@@ -66,6 +66,21 @@ Journal text, first names and roles are sent to Google. On Gemini's free tier Go
 
 `DEMO.md` is the run sheet. `supabase/demo/reset.sql` clears one made-up circle and fills it with a fresh week; it stops if that circle isn't marked as made-up. On another Supabase project, change the circle id at the top first.
 
-## Photo credit
+## The circle
 
-The Home photo (`src/assets/family.jpg`) is by Kampus Production on [Pexels](https://www.pexels.com/photo/bearded-man-showing-papers-to-a-couple-sitting-at-the-table-8439766/), free to use and edit under the Pexels licence.
+Home is one circle (`src/components/Home.tsx`, drawn by `Ring.tsx`), and it is the app's only illustration.
+
+- **Gaps** are open tasks, and visits nobody is going to yet. Overdue or unclaimed ones are thin threads.
+- **Coloured pieces** are tasks finished and notes written today, in the colour of whoever did them. `piecesFor` in `src/lib/ring.ts` decides what is shown.
+- **Sliding** around the circle shows each piece in the centre. **Holding** the button finishes a task. With a keyboard or screen reader, each piece is a button and one press is enough.
+- **Caregivers** see only their own pieces. Family members see everyone's.
+- When nothing is left, the pieces join up. It shows what the family does, never anyone's health.
+- **Show** opens `/together`, a large screen for the person being cared for. Journal notes are left out of it on purpose.
+
+All movement stops for anyone whose device is set to reduce motion.
+
+## Voice, languages and the memory book
+
+- **Speak** uses the browser's own speech recognition (best in Chrome), in English, Hindi or Gujarati. The browser's provider processes the audio; CareCircle stores only the text someone saves.
+- **CarePulse in Hindi or Gujarati** translates the English summary, because the medical-wording checks only understand English. A translation is refused as a whole if a line is missing, in the wrong script, or adds medical wording. **Listen** reads it aloud if the device has a voice for that language.
+- **The memory book** (`stories` table, `supabase/migrations/0003_stories.sql`) keeps answers to one question a day. The AI never receives it.

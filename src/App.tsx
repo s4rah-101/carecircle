@@ -10,7 +10,9 @@ import { CreateCirclePage } from './pages/CreateCirclePage'
 import { HomePage } from './pages/HomePage'
 import { JoinCirclePage } from './pages/JoinCirclePage'
 import { JournalPage } from './pages/JournalPage'
+import { StoriesPage } from './pages/StoriesPage'
 import { TasksPage } from './pages/TasksPage'
+import { TogetherPage } from './pages/TogetherPage'
 
 function LoggedInOnly() {
   const { user } = useAuth()
@@ -35,11 +37,13 @@ export default function App() {
         <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />
       </Route>
       <Route element={<LoggedInOnly />}>
+        <Route path="together" element={<NeedsCircle>{(current) => <TogetherPage key={current.circle.id} current={current} />}</NeedsCircle>} />
         <Route element={<AppShell />}>
           <Route index element={<NeedsCircle>{(current) => <HomePage current={current} />}</NeedsCircle>} />
           <Route path="tasks" element={<NeedsCircle>{(current) => <TasksPage key={current.circle.id} current={current} />}</NeedsCircle>} />
           <Route path="appointments" element={<NeedsCircle>{(current) => <AppointmentsPage key={current.circle.id} current={current} />}</NeedsCircle>} />
           <Route path="journal" element={<NeedsCircle>{(current) => <JournalPage key={current.circle.id} current={current} />}</NeedsCircle>} />
+          <Route path="stories" element={<NeedsCircle>{(current) => <StoriesPage key={current.circle.id} current={current} />}</NeedsCircle>} />
           <Route path="circle" element={<NeedsCircle>{(current) => <CirclePage key={current.circle.id} current={current} />}</NeedsCircle>} />
           <Route path="circle/new" element={<CreateCirclePage />} />
           <Route path="circle/join" element={<JoinCirclePage />} />

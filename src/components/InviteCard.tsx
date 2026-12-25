@@ -35,14 +35,14 @@ export function InviteCard({ circleId }: { circleId: string }) {
   }
 
   return (
-    <section className="rounded-2xl bg-panel-strong p-5">
-      <h2 className="text-xl font-bold">Invite family and caregivers</h2>
+    <section className="card rounded-2xl p-5">
+      <h2 className="text-xl font-semibold">Invite family and caregivers</h2>
       <p className="mt-1">They create an account, choose “Join a circle” and enter this code. Share it only with people you trust.</p>
       {failed ? (
         <div className="mt-4"><ErrorNote>We couldn’t load the code. Refresh the page to try again.</ErrorNote></div>
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          <span className="min-h-9 text-3xl font-bold tracking-widest select-all">{code || '…'}</span>
+          <span className="min-h-9 text-3xl font-semibold tracking-widest select-all">{code || '…'}</span>
           <Button look="quiet" disabled={!code} onClick={copy}>
             <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
           </Button>

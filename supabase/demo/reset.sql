@@ -32,6 +32,7 @@ begin
   delete from public.journal_entries where circle_id = circle;
   delete from public.care_tasks where circle_id = circle;
   delete from public.appointments where circle_id = circle;
+  delete from public.stories where circle_id = circle;
 
   insert into public.journal_entries (circle_id, author_id, category, body, created_at) values
     (circle, meena, 'activity', 'Walked two rounds of the garden and watered his tulsi plant.', (today - 5 + time '18:10') at time zone 'Asia/Kolkata'),
@@ -58,5 +59,10 @@ begin
     (circle, 'Dentist', 'Dr. Example', 'Smile Clinic', null, (today - 5 + time '11:00') at time zone 'Asia/Kolkata', rahul, sarah),
     (circle, 'Regular check-up', 'Dr. Example', 'City Clinic', 'Bring last month''s reports.', (today + 2 + time '10:30') at time zone 'Asia/Kolkata', sarah, sarah),
     (circle, 'Physiotherapy session', null, 'City Clinic', 'Wear comfortable shoes.', (today + 4 + time '09:30') at time zone 'Asia/Kolkata', null, sarah);
+
+  insert into public.stories (circle_id, author_id, question, answer, created_at) values
+    (circle, sarah, 'What did your mother cook best?', 'Undhiyu, every winter. The whole lane could smell it, and somehow the whole lane was invited.', (today - 9 + time '20:15') at time zone 'Asia/Kolkata'),
+    (circle, rahul, 'What did you buy with your first salary?', 'A radio. We carried it up to the terrace and nobody slept that night.', (today - 6 + time '19:30') at time zone 'Asia/Kolkata'),
+    (circle, meena, 'What games did you play as a child?', 'Gilli danda, until I broke the neighbour''s window. Then we played very quietly.', (today - 2 + time '17:20') at time zone 'Asia/Kolkata');
 end;
 $$;

@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { FamilyPhoto } from '../components/FamilyPhoto'
-import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
+import { Ring } from '../components/Ring'
 import { Button, ErrorNote, Field } from '../components/ui'
 import { supabase } from '../lib/supabase'
 
@@ -15,11 +14,8 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: 'Too many attempts. Wait a few minutes, then try again.',
 }
 
-const POINTS = [
-  { icon: 'visits', text: 'Doctor visits, and who is going along' },
-  { icon: 'journal', text: 'Notes on how each day went' },
-  { icon: 'pulse', text: 'A short summary for the whole family' },
-] as const
+// A family's colours, for the circle beside the form.
+const FAMILY = ['#f4bd78', '#f08fa9', '#7fd0a8', '#7fb8ec']
 
 export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const isSignup = mode === 'signup'
@@ -61,29 +57,21 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   return (
-    <main className="on-photo mx-auto grid min-h-dvh max-w-5xl content-start gap-x-16 p-6 pb-12 md:grid-cols-2 md:items-center md:content-center">
-      <FamilyPhoto left />
-      <div className="text-shadow-md text-shadow-page/80">
-        <Logo />
-        <p className="mt-40 text-3xl font-bold md:mt-72 md:text-4xl"><span className="block">Care together.</span> <span className="block">Stay connected.</span></p>
-        <p className="mt-2 hidden text-lg md:block">
-          One shared place for everyone looking after your parent.
-        </p>
-        <ul className="mt-6 hidden space-y-3 text-lg md:block">
-          {POINTS.map(({ icon, text }) => (
-            <li key={icon} className="flex items-center gap-3"><Icon name={icon} className="size-7 shrink-0 text-accent" />{text}</li>
-          ))}
-        </ul>
+    <main className="mx-auto grid min-h-dvh max-w-5xl content-start items-center gap-x-16 gap-y-6 p-6 md:grid-cols-[1fr_24rem] md:content-center">
+      <div className="md:col-span-2"><Logo /></div>
+      <div className="relative mx-auto w-[min(62vw,28rem)] md:w-full md:max-w-md">
+        <Ring whole arcs={FAMILY.map((colour) => ({ key: colour, colour }))} className="whole" />
+        <p className="absolute inset-0 grid place-content-center text-center text-xl leading-snug font-semibold md:text-4xl"><span>Care together.</span> <span>Stay connected.</span></p>
       </div>
-      <div className="mt-8 rounded-3xl border border-line bg-panel p-6 md:mt-0 md:p-8">
+      <div className="animate-rise">
       {sentTo ? (
         <div role="status">
-          <h1 className="text-3xl font-bold">Check your email</h1>
+          <h1 className="text-3xl font-semibold">Check your email</h1>
           <p className="mt-2 text-lg">Open the link we sent to {sentTo} to finish creating your account.</p>
         </div>
       ) : (
         <>
-          <h1 className="text-3xl font-bold">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+          <h1 className="text-3xl font-semibold">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
           <p className="mt-2 text-lg text-muted">
             {isSignup
               ? 'Then start a care circle, or join your family’s.'

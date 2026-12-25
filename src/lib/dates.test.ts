@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { dayKey, endOfDay, formatDay, formatTime, fromInput, groupByDay, startOfToday, toInput } from './dates'
+import { dayKey, endOfDay, formatDay, formatTime, fromInput, groupByDay, startOfPeriod, startOfToday, toInput } from './dates'
 
 // 1:00 am on 25 Dec in India is still 24 Dec in UTC.
 const now = new Date('2026-12-24T19:30:00Z')
@@ -32,4 +32,10 @@ it('makes a task due until the end of its day', () => {
 it('groups entries by Indian day', () => {
   const groups = groupByDay(['2026-12-24T18:31:00Z', '2026-12-24T18:29:00Z', '2026-12-24T05:00:00Z'], (x) => x)
   expect(groups.map((g) => [g.day, g.items.length])).toEqual([['2026-12-25', 1], ['2026-12-24', 2]])
+})
+
+it('starts periods at midnight in India', () => {
+  const at = new Date('2026-12-24T06:00:00Z')
+  expect(startOfPeriod('daily', at)).toBe('2026-12-23T18:30:00.000Z')
+  expect(startOfPeriod('weekly', at)).toBe('2026-12-17T18:30:00.000Z')
 })

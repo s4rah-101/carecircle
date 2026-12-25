@@ -3,21 +3,35 @@
 
 @theme {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --color-page: #06102f;
-  --color-ink: #f3f7ff;
-  --color-muted: #c3d0ee;
-  --color-line: #ffffff26;
-  /* Panels let the background glow through; "solid" is for bars that content scrolls under. */
-  --color-panel: #ffffff14;
-  --color-panel-strong: #7fb4ff2e;
-  --color-solid: #0b1a45;
-  --color-field: #050d2899;
-  --color-accent: #86dcec;
-  --color-marigold: #ffc46b;
-  --color-alert: #ffcdc4;
-  --color-alert-soft: #ff5c4629;
+  --color-page: #0e1226;
+  --color-ink: #f6f3ee;
+  --color-muted: #b3b8cf;
+  --color-line: #ffffff1f;
+  --color-panel: #171c36;
+  --color-panel-strong: #232a4c;
+  --color-solid: #131831;
+  --color-field: #0a0d1d;
+  --color-accent: #f4bd78;
+  --color-marigold: #f4bd78;
+  --color-alert: #ffc9bd;
+  --color-alert-soft: #ff5c4626;
   --color-danger: #b23a2c;
+  /* The circle: a gap waiting for someone, and a thin thread for one that is overdue or nobody's yet. */
+  --color-gap: #5f6890;
+  --color-loose: #a9b0cc;
+
+  --animate-fade: fade 0.45s ease-out backwards;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-listen: listen 1.4s ease-in-out infinite alternate;
 }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@keyframes listen { to { opacity: 0.65; } }
+@keyframes glow { from { filter: drop-shadow(0 0 0.4rem #f4bd7833); } to { filter: drop-shadow(0 0 1.6rem #f4bd7880); } }
+@keyframes draw { from { stroke-dasharray: 0.01 360; } }
 
 @layer base {
   /* Slightly larger than usual: some family members will need it. */
@@ -29,31 +43,67 @@
   body {
     @apply font-sans text-ink antialiased;
   }
-  /* A fixed layer rather than background-attachment, which stutters on phones. */
+  /* The only decoration: a soft light that takes its colour from the hour in India. */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(60rem 34rem at 88% -8%, #4a86cf66, transparent 65%),
-      radial-gradient(44rem 34rem at -12% 48%, #2c5fae80, transparent 68%),
-      linear-gradient(180deg, #0a1a4a, #06102f 60%, #040a22);
+    background: radial-gradient(70vmax 50vmax at 50% 45%, var(--hour, #2b2f66), transparent 70%);
+    opacity: 0.55;
+  }
+  html[data-sky='dawn'] { --hour: #6d3f5c; }
+  html[data-sky='day'] { --hour: #275a80; }
+  html[data-sky='dusk'] { --hour: #74402f; }
+  /* Anyone who has asked their device for less movement gets a still page. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
   option {
     background: var(--color-solid);
   }
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-marigold;
+    @apply outline-3 outline-offset-2 outline-accent;
   }
 }
 
-/* Over the photo, panels need to be nearly solid for text to stay easy to read. */
-.on-photo {
-  --color-panel: #0b1a45e0;
-  --color-panel-strong: #17336fe6;
+.ring-drawing circle {
+  transform-origin: center;
+  transition: stroke-dasharray 0.9s cubic-bezier(0.3, 0.9, 0.3, 1), transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1), stroke 0.6s, stroke-width 0.25s;
+  animation: draw 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+/* Fills while held, and drains quickly if let go. The time matches HOLD in Home.tsx. */
+.ring-drawing .ring-fill {
+  animation: none;
+  transition: stroke-dasharray 0.8s linear, stroke-width 0.25s;
+}
+.ring-drawing.whole {
+  animation: glow 3.5s ease-in-out infinite alternate;
 }
 
-@utility bg-action {
-  background-image: linear-gradient(100deg, #2560b4, #1b7a87);
+.sheet {
+  animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+/* A panel is already a box, so what it holds doesn't need another. */
+.sheet .card {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.sheet::backdrop {
+  background: #070915c7;
+  animation: fade 0.3s;
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  background: var(--color-panel);
+}
+
+@utility skeleton {
+  background: linear-gradient(100deg, #ffffff14 35%, #ffffff2e 50%, #ffffff14 65%) 0 0 / 200% 100%;
+  animation: var(--animate-shimmer);
 }

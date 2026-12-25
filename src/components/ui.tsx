@@ -1,13 +1,13 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 
 const BUTTON = {
-  primary: 'bg-action text-white hover:brightness-115',
+  primary: 'bg-accent text-page hover:brightness-110',
   quiet: 'border border-line bg-panel text-ink hover:bg-panel-strong',
   danger: 'bg-danger text-white hover:brightness-90',
 }
 
 export function buttonClass(look: keyof typeof BUTTON = 'primary') {
-  return `inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold disabled:opacity-60 ${BUTTON[look]}`
+  return `inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition duration-200 active:scale-97 disabled:pointer-events-none disabled:opacity-60 ${BUTTON[look]}`
 }
 
 export function Button({

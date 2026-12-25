@@ -3,7 +3,7 @@ import { Button } from './ui'
 export function PageHeader({ title, action, onAction }: { title: string; action: string; onAction: () => void }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-bold">{title}</h1>
+      <h1 className="text-4xl font-semibold">{title}</h1>
       <Button onClick={onAction}>{action}</Button>
     </div>
   )

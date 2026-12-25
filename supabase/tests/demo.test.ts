@@ -13,7 +13,7 @@ let db: PGlite
 const counts = async (circle: string) =>
   (await db.query<{ n: string }>(
     `select concat_ws(' ', (select count(*) from journal_entries where circle_id = $1), (select count(*) from care_tasks where circle_id = $1),
-      (select count(*) from appointments where circle_id = $1), (select count(*) from carepulse_summaries where circle_id = $1)) as n`, [circle])).rows[0].n
+      (select count(*) from appointments where circle_id = $1), (select count(*) from carepulse_summaries where circle_id = $1), (select count(*) from stories where circle_id = $1)) as n`, [circle])).rows[0].n
 
 beforeAll(async () => {
   db = new PGlite()
@@ -25,6 +25,7 @@ beforeAll(async () => {
   `)
   await db.exec(read('../migrations/0001_foundation.sql'))
   await db.exec(read('../migrations/0002_carepulse.sql'))
+  await db.exec(read('../migrations/0003_stories.sql'))
   for (const [id, name] of [[SARAH, 'Sarah'], [RAHUL, 'Rahul test'], [MEENA, 'Meena test']]) {
     await db.query('insert into auth.users values ($1, $2)', [id, { full_name: name }])
   }
@@ -34,6 +35,7 @@ beforeAll(async () => {
       await db.query('insert into circle_members values ($1, $2, $3)', [id, user, role])
     }
     await db.query(`insert into journal_entries (circle_id, author_id, body) values ($1, $2, 'Old note')`, [id, MEENA])
+    await db.query(`insert into stories (circle_id, question, answer) values ($1, 'Old', 'Old')`, [id])
     await db.query(`insert into carepulse_summaries (circle_id, period, period_start, content) values ($1, 'daily', '2026-01-01', '{}')`, [id])
   }
 })
@@ -41,8 +43,8 @@ beforeAll(async () => {
 it('gives the same demo every time and leaves other circles alone', async () => {
   for (let run = 0; run < 2; run++) {
     await db.exec(RESET)
-    expect(await counts(DEMO)).toBe('7 7 3 0')
-    expect(await counts(OTHER)).toBe('1 0 0 1')
+    expect(await counts(DEMO)).toBe('7 7 3 0 3')
+    expect(await counts(OTHER)).toBe('1 0 0 1 1')
   }
   const { rows } = await db.query('select full_name from profiles order by id')
   expect(rows).toEqual([{ full_name: 'Sarah' }, { full_name: 'Rahul Sharma' }, { full_name: 'Meena Patel' }])
@@ -60,5 +62,5 @@ it('stops without changing anything if the circle is no longer marked as made-up
   await db.query(`update care_circles set notes = 'Our real father' where id = $1`, [DEMO])
   await db.query(`insert into journal_entries (circle_id, body) values ($1, 'Real note')`, [DEMO])
   await expect(db.exec(RESET)).rejects.toThrow(/not the made-up demo circle/)
-  expect(await counts(DEMO)).toBe('8 7 3 0')
+  expect(await counts(DEMO)).toBe('8 7 3 0 3')
 })

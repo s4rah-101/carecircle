@@ -38,7 +38,7 @@ export function TasksPage({ current }: { current: Membership }) {
     }
     return (
       <>
-        <h1 className="mb-6 text-3xl font-bold">{task ? 'Edit task' : 'Add a task'}</h1>
+        <h1 className="mb-6 text-3xl font-semibold">{task ? 'Edit task' : 'Add a task'}</h1>
         <RecordForm
           submitLabel={task ? 'Save changes' : 'Add task'}
           onCancel={() => setEditing(null)}
@@ -94,13 +94,13 @@ export function TasksPage({ current }: { current: Membership }) {
             {data.pending.length ? (
               <ul className={LIST}>{data.pending.map(row)}</ul>
             ) : (
-              <p className="rounded-2xl bg-panel-strong p-5">
-                {data.done.length ? 'Everything is done.' : 'No tasks yet. Add the first one, such as collecting medicines.'}
+              <p className="card animate-rise rounded-2xl p-5 text-lg">
+                {data.done.length ? 'Everything is done. Time for a cup of tea.' : 'No tasks yet. Add the first one, such as collecting medicines.'}
               </p>
             )}
             {data.done.length > 0 && (
               <section>
-                <h2 className="mb-3 text-xl font-bold">Recently done</h2>
+                <h2 className="mb-3 text-xl font-semibold">Recently done</h2>
                 <ul className={LIST}>{data.done.map(row)}</ul>
               </section>
             )}

@@ -44,6 +44,11 @@ export function formatTime(when: When) {
   }).format(new Date(when))
 }
 
+export function greeting(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', hourCycle: 'h23' }).format(now))
+  return hour < 4 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+}
+
 export const startOfToday = (now = new Date()) => new Date(`${dayKey(now)}T00:00:00+05:30`).toISOString()
 
 /** Matches the period_start that the CarePulse function saves under. */
