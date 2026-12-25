@@ -16,8 +16,8 @@ Everything in the demo family is made up. Your spoken words for each slide are i
 4. Refresh all three tabs. As Sarah, press **Papa's day**, then **Write today's summary**, then **This week** and **Write this week's summary**. If a summary only quotes the notes, wait a minute and press **Update summary**.
 5. Close the panel, and leave Sarah's tab on Home. Her circle should show **5 gaps left to close**.
 6. In Meena's tab, press **Write a note**, then **Speak** once and allow the microphone. Say a test line, check it, then clear the box without saving. Allow it in Sarah's tab too if you will use the memory book.
-7. Still as Sarah, choose **हिन्दी** or **ગુજરાતી** under **Papa's day**, **This week** once, so that translation is saved. Then choose **English**. Press **Listen** to see whether your laptop has a voice for it.
-8. Set the browser zoom so the whole circle and the four links under it fit on the screen. Turn off notifications.
+7. Still as Sarah, choose the language you will show in the menu at the top of the page. Open **Papa's day**, **This week** (the button is in that language now) and wait for the translation, so it is saved. Then choose **English**. Press **Listen** to see whether your laptop has a voice for it.
+8. Set the browser zoom so the whole circle and the coloured tiles beside it fit on the screen. Turn off notifications.
 9. Practise the hold: press **Hold to finish**, and let go early. Nothing is saved until the piece is full.
 
 Reset on the day of the demo, not the day before, so that "today" is right.
@@ -33,7 +33,7 @@ Reset on the day of the demo, not the day before, so that "today" is right.
 | 1:10 | **Meena's tab** | Press **Write a note**, then **Speak**, and say the note below (or type it). Check it, press **Add update**. The panel closes and her piece joins the circle |
 | 1:30 | **Rahul's tab** | Slide around the circle to **Find last month's reports**. Press and hold until it fills with his colour |
 | 1:40 | **Sarah's tab** | Refresh. Their two pieces are in the circle: pause here. Slide slowly over the thin ones, the overdue bill and the visit nobody is going to. Then press **Papa's day** and **Update summary** |
-| 2:00 | Sarah, same panel, **This week** | Point at **Worth reading in full**. Tap a line to open the original note. Then choose the language you prepared |
+| 2:00 | Sarah, same panel, **This week** | Point at **Worth reading in full**. Tap a line to open the original note. Then close the panel, choose the language you prepared in the menu at the top (the whole app changes), and open the same panel again |
 | 2:20 | Slide 5, CarePulse | Speak |
 | 2:45 | Slide 6, close | Speak |
 
@@ -65,7 +65,7 @@ What to say during the demo:
 - **The summary is slow:** in tests it took 3 to 9 seconds, and sometimes over 20. Keep talking and move to **This week**, which you wrote beforehand. Never update the weekly summary on stage.
 - **The AI doesn't answer:** the earlier summary stays on screen. Say so, it is a feature.
 - **Speak doesn't work, or gets words wrong:** type the note. It needs the internet, a microphone and a fairly quiet room.
-- **A translation fails:** the English stays on screen. Choose the language again in a minute.
+- **A translation fails:** the English stays on screen. Press the translate button under the summary in a minute.
 - **No internet, or a page won't load:** play the backup video.
 
 ## Record the backup video
@@ -81,7 +81,7 @@ What to say during the demo:
 - **Is this medical advice?** No. It repeats what the family wrote, and a filter drops lines with medical wording. No filter is perfect, so every line links to the original note.
 - **Is the data private?** Only members of a circle can read its records, and automated tests check that. The journal text, first names and roles go to Google's Gemini to write the summary. The free plan is used with made-up data only. Real families need the paid plan and a clear explanation first.
 - **Where does the voice go?** Chrome's own speech service turns it into text. CareCircle saves only the text, after the person checks it.
-- **Are the translations right?** They are made by AI, the screen says so, and the English is one tap away. (Have a Hindi and a Gujarati speaker check them before you claim more.)
+- **Are the translations right?** Summaries are translated by AI, the screen says so, and the English is one tap away. The app's own words are a first draft too. (Have a fluent speaker check any language you show.)
 - **Does the AI read the memory book?** No.
 - **Why not a WhatsApp group?** A chat is good for talking. It doesn't tell you what is overdue, who is going on Monday, or how the week went.
 - **Does the parent need to use it?** No. The family can hold up one large, simple screen for them, with everyone in their circle, a question to talk about and their next visit. It leaves out the journal notes.

@@ -1,6 +1,6 @@
-/** Messages raised by our own database functions are written for people; others are not. */
+import { t } from './language'
+
+/** Our own database functions raise code P0001. A wrong circle code is the one people can meet. */
 export function friendlyError(error: { code?: string; message: string }) {
-  return error.code === 'P0001'
-    ? error.message
-    : 'Something went wrong and nothing was saved. Check your connection and try again.'
+  return t(error.code === 'P0001' && error.message.startsWith('That code') ? 'badCode' : 'somethingWrong')
 }

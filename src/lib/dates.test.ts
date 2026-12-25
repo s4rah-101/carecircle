@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest'
-import { dayKey, endOfDay, formatDay, formatTime, fromInput, groupByDay, startOfPeriod, startOfToday, toInput } from './dates'
+import { expect, it, vi } from 'vitest'
+import { chooseLanguage } from './language'
+import { dateParts, dayKey, endOfDay, formatDay, formatTime, fromInput, groupByDay, startOfPeriod, startOfToday, toInput } from './dates'
 
 // 1:00 am on 25 Dec in India is still 24 Dec in UTC.
 const now = new Date('2026-12-24T19:30:00Z')
@@ -38,4 +39,24 @@ it('starts periods at midnight in India', () => {
   const at = new Date('2026-12-24T06:00:00Z')
   expect(startOfPeriod('daily', at)).toBe('2026-12-23T18:30:00.000Z')
   expect(startOfPeriod('weekly', at)).toBe('2026-12-17T18:30:00.000Z')
+})
+
+it('writes dates in the chosen language, with the same digits', async () => {
+  const now = new Date('2026-12-25T06:00:00Z')
+  vi.stubGlobal('document', { documentElement: {} })
+  try {
+    await chooseLanguage('pa')
+    expect(formatDay('2026-12-28T18:00:00Z', now)).toBe('ਸੋਮ, 28 ਦਸੰ')
+    expect(formatDay('2027-01-10T06:00:00Z', now)).toBe('ਐਤ, 10 ਜਨ 2027')
+    await chooseLanguage('ta')
+    expect(formatDay('2026-12-25T06:00:00Z', now)).toBe('இன்று')
+    expect(formatDay('2026-12-28T06:00:00Z', now)).toMatch(/\p{Script=Tamil}.*28/u)
+  } finally {
+    await chooseLanguage('en')
+    vi.unstubAllGlobals()
+  }
+})
+
+it('tears off the calendar leaf for the day in India', () => {
+  expect(dateParts('2026-12-27T20:00:00Z')).toEqual({ weekday: 'Mon', day: '28', month: 'Dec' })
 })

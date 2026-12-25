@@ -119,3 +119,23 @@ describe('translations', () => {
     expect(JSON.parse(translationInput(pulse))).toEqual([{ ref: 'L1', text: 'He ate all of his lunch.' }, { ref: 'L2', text: GOOD.text }])
   })
 })
+
+describe.each([
+  ['hi', 'उन्होंने पूरा खाना खाया।', 'यह गंभीर है।'],
+  ['gu', 'તેમણે બધું જમવાનું ખાધું.', 'આ ગંભીર છે.'],
+  ['mr', 'त्यांनी सगळे जेवण केले.', 'हे गंभीर आहे.'],
+  ['bn', 'তিনি সব খাবার খেয়েছেন।', 'এটা গুরুতর।'],
+  ['pa', 'ਉਨ੍ਹਾਂ ਨੇ ਸਾਰਾ ਖਾਣਾ ਖਾਧਾ।', 'ਇਹ ਗੰਭੀਰ ਹੈ।'],
+  ['ta', 'அவர் முழு உணவையும் சாப்பிட்டார்.', 'இது தீவிரமானது.'],
+  ['te', 'వారు భోజనం మొత్తం తిన్నారు.', 'ఇది తీవ్రమైనది.'],
+  ['kn', 'ಅವರು ಪೂರ್ತಿ ಊಟ ಮಾಡಿದರು.', 'ಇದು ಗಂಭೀರವಾಗಿದೆ.'],
+  ['ml', 'അവർ ഭക്ഷണം മുഴുവൻ കഴിച്ചു.', 'ഇത് ഗുരുതരമാണ്.'],
+] as const)('a summary in %s', (language, plain, alarming) => {
+  const pulse = { journal: [{ text: 'He ate all of his lunch.', sources: ['1'] }], review: [], written_by: 'ai' as const }
+  const say = (text: string) => readTranslation(JSON.stringify({ lines: [{ ref: 'L1', text }] }), pulse, language)
+  it('keeps a faithful line, and refuses added alarm or English', () => {
+    expect(say(plain)?.journal).toEqual([plain])
+    expect(say(alarming)).toBeNull()
+    expect(say('He ate all of his lunch.')).toBeNull()
+  })
+})

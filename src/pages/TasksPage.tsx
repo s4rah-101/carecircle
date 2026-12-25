@@ -6,12 +6,14 @@ import { ErrorNote, Field, TextArea } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { dayKey, endOfDay } from '../lib/dates'
 import { friendlyError } from '../lib/errors'
+import { useT } from '../lib/language'
 import { supabase } from '../lib/supabase'
 import type { CareTask, Membership } from '../lib/types'
 import { useRecords } from '../lib/useRecords'
 import { useTaskToggle } from '../lib/useTaskToggle'
 
 export function TasksPage({ current }: { current: Membership }) {
+  const t = useT()
   const userId = useAuth().user!.id
   const [editing, setEditing] = useState<CareTask | 'new' | null>(null)
   const circleId = current.circle.id
@@ -38,9 +40,9 @@ export function TasksPage({ current }: { current: Membership }) {
     }
     return (
       <>
-        <h1 className="mb-6 text-3xl font-semibold">{task ? 'Edit task' : 'Add a task'}</h1>
+        <h1 className="font-display mb-6 text-4xl font-bold">{t(task ? 'editTask' : 'addTask')}</h1>
         <RecordForm
-          submitLabel={task ? 'Save changes' : 'Add task'}
+          submitLabel={t(task ? 'saveChanges' : 'addTask')}
           onCancel={() => setEditing(null)}
           onSave={async (read) => {
             const due = read('due')
@@ -59,7 +61,7 @@ export function TasksPage({ current }: { current: Membership }) {
           remove={
             task && (task.created_by === userId || current.role === 'coordinator')
               ? {
-                  question: 'Delete this task for everyone? This can’t be undone.',
+                  question: t('cantUndo'),
                   run: async () => {
                     const { error } = await supabase.from('care_tasks').delete().eq('id', task.id)
                     if (error) return friendlyError(error)
@@ -69,10 +71,10 @@ export function TasksPage({ current }: { current: Membership }) {
               : undefined
           }
         >
-          <Field label="What needs doing?" name="title" defaultValue={task?.title} placeholder="Collect medicines" required maxLength={200} pattern=".*\S.*" autoComplete="off" />
-          <PersonSelect label="Who will do it?" name="assignee" value={task?.assignee_id} nobody="Not decided yet" />
-          <Field label="Due date (optional)" name="due" type="date" defaultValue={task?.due_at ? dayKey(task.due_at) : ''} />
-          <TextArea label="Notes (optional)" name="notes" defaultValue={task?.notes ?? ''} maxLength={2000} />
+          <Field label={t('whatDoing')} name="title" defaultValue={task?.title} placeholder={t('taskExample')} required maxLength={200} pattern=".*\S.*" autoComplete="off" />
+          <PersonSelect label={t('whoDo')} name="assignee" value={task?.assignee_id} nobody={t('notDecided')} />
+          <Field label={t('dueDate')} name="due" type="date" defaultValue={task?.due_at ? dayKey(task.due_at) : ''} />
+          <TextArea label={t('notes')} name="notes" defaultValue={task?.notes ?? ''} maxLength={2000} />
         </RecordForm>
       </>
     )
@@ -83,24 +85,24 @@ export function TasksPage({ current }: { current: Membership }) {
   )
   return (
     <>
-      <PageHeader title="Tasks" action="Add a task" onAction={() => setEditing('new')} />
+      <PageHeader icon="tasks" title={t('tasks')} action={t('addTask')} onAction={() => setEditing('new')} />
       <div className="space-y-6">
         {error && <ErrorNote>{error}</ErrorNote>}
-        {failed && <ErrorNote>We couldn’t load the latest tasks. Check your connection and refresh the page.</ErrorNote>}
+        {failed && <ErrorNote>{t('loadFailed')}</ErrorNote>}
         {!data ? (
-          !failed && <p role="status" className="text-muted">Loading tasks…</p>
+          !failed && <p role="status" className="text-muted">{t('loading')}</p>
         ) : (
           <>
             {data.pending.length ? (
-              <ul className={LIST}>{data.pending.map(row)}</ul>
+              <ul className="animate-rise space-y-3">{data.pending.map(row)}</ul>
             ) : (
-              <p className="card animate-rise rounded-2xl p-5 text-lg">
-                {data.done.length ? 'Everything is done. Time for a cup of tea.' : 'No tasks yet. Add the first one, such as collecting medicines.'}
+              <p className="card animate-rise rounded-3xl p-6 text-xl font-medium">
+                {t(data.done.length ? 'allDone' : 'noTasks')}
               </p>
             )}
             {data.done.length > 0 && (
               <section>
-                <h2 className="mb-3 text-xl font-semibold">Recently done</h2>
+                <h2 className="font-display mb-3 text-2xl font-bold">{t('recentlyDone')}</h2>
                 <ul className={LIST}>{data.done.map(row)}</ul>
               </section>
             )}

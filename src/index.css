@@ -1,24 +1,38 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
+/* Baloo, for headings: one rounded family drawn for every script we use. A browser fetches only the script on screen. */
+@import '@fontsource-variable/baloo-2';
+@import '@fontsource-variable/baloo-bhai-2';
+@import '@fontsource-variable/baloo-da-2';
+@import '@fontsource-variable/baloo-paaji-2';
+@import '@fontsource-variable/baloo-thambi-2';
+@import '@fontsource-variable/baloo-tammudu-2';
+@import '@fontsource-variable/baloo-tamma-2';
+@import '@fontsource-variable/baloo-chettan-2';
 
-@theme {
+@theme static {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --color-page: #0e1226;
-  --color-ink: #f6f3ee;
-  --color-muted: #b3b8cf;
-  --color-line: #ffffff1f;
-  --color-panel: #171c36;
-  --color-panel-strong: #232a4c;
-  --color-solid: #131831;
-  --color-field: #0a0d1d;
-  --color-accent: #f4bd78;
-  --color-marigold: #f4bd78;
+  --font-display: 'Baloo 2 Variable', 'Baloo Bhai 2 Variable', 'Baloo Da 2 Variable', 'Baloo Paaji 2 Variable', 'Baloo Thambi 2 Variable', 'Baloo Tammudu 2 Variable', 'Baloo Tamma 2 Variable', 'Baloo Chettan 2 Variable', var(--font-sans);
+  --color-page: #15123a;
+  --color-ink: #fbf7f2;
+  --color-muted: #c3bfe6;
+  --color-line: #ffffff24;
+  --color-panel: #211d54;
+  --color-panel-strong: #322c74;
+  --color-solid: #1b1748;
+  --color-field: #110e30;
+  /* Each page sets its own accent (AppShell.tsx). These four are also the first four people's colours. */
+  --color-accent: #ffc56e;
+  --color-marigold: #ffc56e;
+  --color-rose: #ff9fb5;
+  --color-leaf: #8ee3b5;
+  --color-sky: #8fcbff;
   --color-alert: #ffc9bd;
-  --color-alert-soft: #ff5c4626;
+  --color-alert-soft: #ff5c4630;
   --color-danger: #b23a2c;
   /* The circle: a gap waiting for someone, and a thin thread for one that is overdue or nobody's yet. */
-  --color-gap: #5f6890;
-  --color-loose: #a9b0cc;
+  --color-gap: #4b4594;
+  --color-loose: #cbc7f2;
 
   --animate-fade: fade 0.45s ease-out backwards;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -30,7 +44,8 @@
 @keyframes rise { from { opacity: 0; transform: translateY(0.75rem); } }
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 @keyframes listen { to { opacity: 0.65; } }
-@keyframes glow { from { filter: drop-shadow(0 0 0.4rem #f4bd7833); } to { filter: drop-shadow(0 0 1.6rem #f4bd7880); } }
+@keyframes glow { from { filter: drop-shadow(0 0 0.4rem #ffc56e33); } to { filter: drop-shadow(0 0 1.8rem #ffc56e8c); } }
+@keyframes spark { from { transform: translateY(-9rem) scale(0.4); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(-15.5rem) scale(1); opacity: 0; } }
 @keyframes draw { from { stroke-dasharray: 0.01 360; } }
 
 @layer base {
@@ -41,20 +56,23 @@
     background: var(--color-page);
   }
   body {
+    overflow-wrap: break-word;
     @apply font-sans text-ink antialiased;
   }
-  /* The only decoration: a soft light that takes its colour from the hour in India. */
+  /* Two soft lights: one the colour of the hour in India, one the colour of the page. */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(70vmax 50vmax at 50% 45%, var(--hour, #2b2f66), transparent 70%);
-    opacity: 0.55;
+    background:
+      radial-gradient(60vmax 45vmax at 12% 18%, var(--hour, #4a3fb0), transparent 70%),
+      radial-gradient(55vmax 45vmax at 95% 90%, #6a2f7d, transparent 70%);
+    opacity: 0.6;
   }
-  html[data-sky='dawn'] { --hour: #6d3f5c; }
-  html[data-sky='day'] { --hour: #275a80; }
-  html[data-sky='dusk'] { --hour: #74402f; }
+  html[data-sky='dawn'] { --hour: #a2486f; }
+  html[data-sky='day'] { --hour: #2f6fb8; }
+  html[data-sky='dusk'] { --hour: #a9532f; }
   /* Anyone who has asked their device for less movement gets a still page. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -70,18 +88,36 @@
   }
 }
 
-.ring-drawing circle {
+.ring-arc {
   transform-origin: center;
   transition: stroke-dasharray 0.9s cubic-bezier(0.3, 0.9, 0.3, 1), transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1), stroke 0.6s, stroke-width 0.25s;
   animation: draw 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 /* Fills while held, and drains quickly if let go. The time matches HOLD in Home.tsx. */
-.ring-drawing .ring-fill {
+.ring-arc.ring-fill {
   animation: none;
   transition: stroke-dasharray 0.8s linear, stroke-width 0.25s;
 }
 .ring-drawing.whole {
   animation: glow 3.5s ease-in-out infinite alternate;
+}
+
+.ring-heart {
+  opacity: 0.75;
+}
+.ring-mark {
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: fade 0.6s 0.5s backwards;
+}
+.ring-spark {
+  opacity: 0;
+  animation: spark 1s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+.ripples {
+  transition: scale 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.group:hover > .ripples {
+  scale: 1.22;
 }
 
 .sheet {

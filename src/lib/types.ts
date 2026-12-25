@@ -1,12 +1,6 @@
 // Mirrors supabase/migrations. Update both together.
 export type Role = 'coordinator' | 'family' | 'caregiver'
 
-export const ROLE_LABELS: Record<Role, string> = {
-  coordinator: 'Coordinator',
-  family: 'Family',
-  caregiver: 'Caregiver',
-}
-
 export type CareCircle = {
   id: string
   elder_name: string
@@ -42,18 +36,13 @@ export type Appointment = {
   created_by: string | null
 }
 
-export const CATEGORIES = {
-  general: 'General',
-  meals: 'Meals',
-  mood: 'Mood',
-  activity: 'Activity',
-  observation: 'Something I noticed',
-}
+/** Each is also the key of its name in src/locales. */
+export const CATEGORIES = ['general', 'meals', 'mood', 'activity', 'observation'] as const
 
 export type JournalEntry = {
   id: string
   author_id: string | null
-  category: keyof typeof CATEGORIES
+  category: (typeof CATEGORIES)[number]
   body: string
   created_at: string
 }

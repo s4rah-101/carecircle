@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { CareCircle } from '../lib/types'
 import { Button, ErrorNote, Field, TextArea } from './ui'
+import { useT } from '../lib/language'
 
 export type ProfileValues = Omit<CareCircle, 'id'>
 
@@ -16,6 +17,7 @@ export function ProfileForm({
   onSave: (values: ProfileValues) => Promise<string | undefined>
   onCancel?: () => void
 }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -38,16 +40,16 @@ export function ProfileForm({
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Field label="Their name" hint="What the family calls them is fine" name="elder_name" defaultValue={initial?.elder_name} required maxLength={80} pattern=".*\S.*" autoComplete="off" />
-      <Field label="City (optional)" name="city" defaultValue={initial?.city ?? ''} maxLength={80} autoComplete="off" />
-      <Field label="Year of birth (optional)" name="birth_year" type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} defaultValue={initial?.birth_year ?? ''} />
-      <TextArea label="Good to know (optional)" hint="Everyone in the circle can read this" placeholder="Prefers morning visits. Spare key is with the neighbour." name="notes" defaultValue={initial?.notes ?? ''} maxLength={2000} />
+      <Field label={t('theirName')} hint={t('theirNameHint')} name="elder_name" defaultValue={initial?.elder_name} required maxLength={80} pattern=".*\S.*" autoComplete="off" />
+      <Field label={t('city')} name="city" defaultValue={initial?.city ?? ''} maxLength={80} autoComplete="off" />
+      <Field label={t('birthYear')} name="birth_year" type="number" inputMode="numeric" min={1900} max={new Date().getFullYear()} defaultValue={initial?.birth_year ?? ''} />
+      <TextArea label={t('goodToKnow')} hint={t('goodToKnowHint')} placeholder={t('goodToKnowExample')} name="notes" defaultValue={initial?.notes ?? ''} maxLength={2000} />
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex flex-wrap gap-3">
-        <Button disabled={busy}>{busy ? 'Saving…' : submitLabel}</Button>
+        <Button disabled={busy}>{busy ? t('saving') : submitLabel}</Button>
         {onCancel && (
           <Button type="button" look="quiet" disabled={busy} onClick={onCancel}>
-            Cancel
+            {t('cancel')}
           </Button>
         )}
       </div>

@@ -1,16 +1,19 @@
 import { useCallback, useState } from 'react'
+import { Banner } from '../components/Banner'
 import { StoryPrompt } from '../components/StoryPrompt'
 import { ConfirmButton, ErrorNote } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useCircle } from '../lib/circle'
-import { formatDay } from '../lib/dates'
+import { formatDayInline } from '../lib/dates'
 import { friendlyError } from '../lib/errors'
-import { loadStories } from '../lib/stories'
+import { useT } from '../lib/language'
+import { loadStories, sayQuestion } from '../lib/stories'
 import { supabase } from '../lib/supabase'
 import type { Membership } from '../lib/types'
 import { useRecords } from '../lib/useRecords'
 
 export function StoriesPage({ current }: { current: Membership }) {
+  const t = useT()
   const userId = useAuth().user!.id
   const { nameOf } = useCircle()
   const [error, setError] = useState('')
@@ -26,24 +29,23 @@ export function StoriesPage({ current }: { current: Membership }) {
 
   return (
     <>
-      <h1 className="text-4xl font-semibold">{circle.elder_name}’s memory book</h1>
-      <p className="mt-1 mb-6 text-lg text-muted">One question at a time, in {circle.elder_name}’s own words.</p>
+      <Banner icon="book" title={t('bookOf', { name: circle.elder_name })} text={t('bookText', { name: circle.elder_name })} />
       {error && <ErrorNote>{error}</ErrorNote>}
-      {failed && <ErrorNote>We couldn’t load the memory book. Check your connection and refresh the page.</ErrorNote>}
+      {failed && <ErrorNote>{t('loadFailed')}</ErrorNote>}
       {!data ? (
-        !failed && <p role="status" className="text-muted">Opening the book…</p>
+        !failed && <p role="status" className="text-muted">{t('loading')}</p>
       ) : (
         <>
           <StoryPrompt circle={circle} stories={data} onSaved={reload} />
-          <ul className="animate-rise mt-6 divide-y divide-line">
+          <ul className="animate-rise mt-8 space-y-4">
             {data.map((story) => (
-              <li key={story.id} className="py-7 wrap-break-word">
-                <h2 className="text-muted">{story.question}</h2>
-                <p className="mt-2 text-2xl leading-snug whitespace-pre-line">“{story.answer}”</p>
-                <p className="mt-3 text-sm text-muted">Saved by {nameOf(story.author_id)}, {formatDay(story.created_at)}</p>
+              <li key={story.id} className="card rounded-3xl p-6 wrap-break-word sm:p-8">
+                <h2 className="font-semibold text-accent">{sayQuestion(story.question)}</h2>
+                <p className="font-display mt-2 text-3xl leading-snug font-medium whitespace-pre-line">“{story.answer}”</p>
+                <p className="mt-3 text-sm text-muted">{t('savedBy', { name: nameOf(story.author_id), day: formatDayInline(story.created_at) })}</p>
                 {story.author_id === userId && (
                   <div className="mt-1 -ml-2">
-                    <ConfirmButton label="Delete" question="Delete this story for everyone? This can’t be undone." confirmLabel="Delete" onConfirm={() => remove(story.id)} />
+                    <ConfirmButton label={t('remove')} question={t('cantUndo')} confirmLabel={t('remove')} onConfirm={() => remove(story.id)} />
                   </div>
                 )}
               </li>

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { LANGUAGES, type Language } from '../lib/language'
+import { LANGUAGES, useT, type Language } from '../lib/language'
 import { Icon } from './Icon'
 
 const synth = window.speechSynthesis as SpeechSynthesis | undefined
 
 /** Reads the summary aloud, if this device has a voice for the language. */
 export function ListenButton({ lines, language }: { lines: string[]; language: Language }) {
+  const t = useT()
   const [voices, setVoices] = useState(() => synth?.getVoices() ?? [])
   const [speaking, setSpeaking] = useState(false)
 
@@ -19,10 +20,10 @@ export function ListenButton({ lines, language }: { lines: string[]; language: L
     }
   }, [])
 
-  const { speech, name } = LANGUAGES[language]
+  const { speech } = LANGUAGES[language]
   const matching = voices.filter((voice) => voice.lang.replace('_', '-').startsWith(language))
   const voice = matching.find((voice) => voice.lang.replace('_', '-') === speech) ?? matching[0]
-  if (!voice) return <p className="text-sm text-muted">This browser has no {name} voice to read aloud.</p>
+  if (!voice) return <p className="text-sm text-muted">{t('noVoice')}</p>
 
   function play() {
     synth!.cancel()
@@ -42,7 +43,7 @@ export function ListenButton({ lines, language }: { lines: string[]; language: L
   return (
     <button type="button" aria-pressed={speaking} onClick={play} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-panel px-5 font-semibold transition hover:bg-panel-strong active:scale-95">
       <Icon name="listen" className={`size-6 ${speaking ? 'animate-listen text-accent' : 'text-accent'}`} />
-      {speaking ? 'Stop' : 'Listen'}
+      {t(speaking ? 'stop' : 'listen')}
     </button>
   )
 }

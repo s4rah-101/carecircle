@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useCircle } from '../lib/circle'
 import { Button, ConfirmButton, ErrorNote, Select } from './ui'
+import { useT } from '../lib/language'
 
 /** Reads trimmed values from a form; empty becomes null. */
 export type Read = (name: string) => string | null
@@ -19,6 +20,7 @@ export function RecordForm({
   remove?: { question: string; run: () => Promise<string | undefined> }
   children: ReactNode
 }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -38,18 +40,18 @@ export function RecordForm({
         {children}
         {error && <ErrorNote>{error}</ErrorNote>}
         <div className="flex flex-wrap gap-3">
-          <Button disabled={busy}>{busy ? 'Saving…' : submitLabel}</Button>
+          <Button disabled={busy}>{busy ? t('saving') : submitLabel}</Button>
           <Button type="button" look="quiet" disabled={busy} onClick={onCancel}>
-            Cancel
+            {t('cancel')}
           </Button>
         </div>
       </form>
       {remove && (
         <div className="mt-6 border-t border-line pt-4">
           <ConfirmButton
-            label="Delete"
+            label={t('remove')}
             question={remove.question}
-            confirmLabel="Delete"
+            confirmLabel={t('remove')}
             onConfirm={async () => setError((await remove.run()) ?? '')}
           />
         </div>

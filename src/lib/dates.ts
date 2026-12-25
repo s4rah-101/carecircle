@@ -1,3 +1,5 @@
+import { currentLanguage, t } from './language'
+
 // Care happens in India, so every date and time is entered and shown in India
 // time, including for relatives looking from abroad.
 const ZONE = 'Asia/Kolkata'
@@ -5,6 +7,9 @@ const DAY = 24 * 60 * 60 * 1000
 export const WEEK = 7 * DAY
 
 type When = string | Date
+
+// The same digits in every language, so times and phone clocks match.
+const locale = () => `${currentLanguage()}-IN-u-nu-latn`
 
 /** The calendar day in India, as YYYY-MM-DD. */
 export function dayKey(when: When) {
@@ -16,13 +21,24 @@ export function dayKey(when: When) {
   }).format(new Date(when))
 }
 
+// Chrome has no Punjabi dates and writes "M12 25, Fri", so these are ours.
+const PUNJABI = {
+  days: ['ਐਤ', 'ਸੋਮ', 'ਮੰਗਲ', 'ਬੁੱਧ', 'ਵੀਰ', 'ਸ਼ੁੱਕਰ', 'ਸ਼ਨੀ'],
+  months: ['ਜਨ', 'ਫ਼ਰ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾ', 'ਅਗ', 'ਸਤੰ', 'ਅਕਤੂ', 'ਨਵੰ', 'ਦਸੰ'],
+}
+
 /** "Today", "Tomorrow", "Yesterday", or a short date. */
 export function formatDay(when: When, now = new Date()) {
   const key = dayKey(when)
-  if (key === dayKey(now)) return 'Today'
-  if (key === dayKey(new Date(now.getTime() + DAY))) return 'Tomorrow'
-  if (key === dayKey(new Date(now.getTime() - DAY))) return 'Yesterday'
-  return new Intl.DateTimeFormat('en-IN', {
+  if (key === dayKey(now)) return t('today')
+  if (key === dayKey(new Date(now.getTime() + DAY))) return t('tomorrow')
+  if (key === dayKey(new Date(now.getTime() - DAY))) return t('yesterday')
+  if (currentLanguage() === 'pa') {
+    const date = new Date(`${key}T00:00:00Z`)
+    const year = key.slice(0, 4) === dayKey(now).slice(0, 4) ? '' : ` ${key.slice(0, 4)}`
+    return `${PUNJABI.days[date.getUTCDay()]}, ${date.getUTCDate()} ${PUNJABI.months[date.getUTCMonth()]}${year}`
+  }
+  return new Intl.DateTimeFormat(locale(), {
     timeZone: ZONE,
     weekday: 'short',
     day: 'numeric',
@@ -31,12 +47,24 @@ export function formatDay(when: When, now = new Date()) {
   }).format(new Date(when))
 }
 
+/** For a calendar leaf: "Mon", "28", "Dec". */
+export function dateParts(when: When) {
+  const key = dayKey(when)
+  const date = new Date(`${key}T00:00:00Z`)
+  if (currentLanguage() === 'pa') return { weekday: PUNJABI.days[date.getUTCDay()], day: String(date.getUTCDate()), month: PUNJABI.months[date.getUTCMonth()] }
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { timeZone: 'UTC', ...options }).format(date)
+  return { weekday: part({ weekday: 'short' }), day: String(date.getUTCDate()), month: part({ month: 'short' }) }
+}
+
 /** The same, for use mid-sentence: "today" rather than "Today". */
 export const formatDayInline = (when: When, now = new Date()) =>
   formatDay(when, now).replace(/^(Today|Tomorrow|Yesterday)$/, (word) => word.toLowerCase())
 
+/** "today at 5:10 pm" */
+export const formatWhen = (when: When) => t('dayAtTime', { day: formatDayInline(when), time: formatTime(when) })
+
 export function formatTime(when: When) {
-  return new Intl.DateTimeFormat('en-IN', {
+  return new Intl.DateTimeFormat(locale(), {
     timeZone: ZONE,
     hour: 'numeric',
     minute: '2-digit',
@@ -46,7 +74,7 @@ export function formatTime(when: When) {
 
 export function greeting(now = new Date()) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', hourCycle: 'h23' }).format(now))
-  return hour < 4 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  return t(hour < 4 ? 'hello' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening')
 }
 
 export const startOfToday = (now = new Date()) => new Date(`${dayKey(now)}T00:00:00+05:30`).toISOString()

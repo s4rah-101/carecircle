@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react'
-import { Icon } from '../components/Icon'
+import { DateLeaf } from '../components/Banner'
+import { Avatar } from '../components/Avatar'
 import { EditLink, PageHeader } from '../components/PageHeader'
 import { PersonSelect, RecordForm } from '../components/RecordForm'
 import { ErrorNote, Field, TextArea } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useCircle } from '../lib/circle'
-import { formatDay, formatTime, fromInput, groupByDay, startOfToday, toInput } from '../lib/dates'
+import { dateParts, formatDay, formatTime, fromInput, groupByDay, startOfToday, toInput } from '../lib/dates'
 import { friendlyError } from '../lib/errors'
+import { useT } from '../lib/language'
 import { supabase } from '../lib/supabase'
 import type { Appointment, Membership } from '../lib/types'
 import { useRecords } from '../lib/useRecords'
@@ -14,6 +16,7 @@ import { useRecords } from '../lib/useRecords'
 const COLUMNS = 'id, title, doctor, location, notes, starts_at, companion_id, created_by'
 
 export function AppointmentsPage({ current }: { current: Membership }) {
+  const t = useT()
   const userId = useAuth().user!.id
   const { nameOf } = useCircle()
   const [editing, setEditing] = useState<Appointment | 'new' | null>(null)
@@ -42,9 +45,9 @@ export function AppointmentsPage({ current }: { current: Membership }) {
     }
     return (
       <>
-        <h1 className="mb-6 text-3xl font-semibold">{visit ? 'Edit visit' : 'Add a visit'}</h1>
+        <h1 className="font-display mb-6 text-4xl font-bold">{t(visit ? 'editVisit' : 'addVisit')}</h1>
         <RecordForm
-          submitLabel={visit ? 'Save changes' : 'Add visit'}
+          submitLabel={t(visit ? 'saveChanges' : 'addVisit')}
           onCancel={() => setEditing(null)}
           onSave={async (read) => {
             const values = {
@@ -64,7 +67,7 @@ export function AppointmentsPage({ current }: { current: Membership }) {
           remove={
             visit && (visit.created_by === userId || current.role === 'coordinator')
               ? {
-                  question: 'Delete this visit for everyone? This can’t be undone.',
+                  question: t('cantUndo'),
                   run: async () => {
                     const { error } = await supabase.from('appointments').delete().eq('id', visit.id)
                     if (error) return friendlyError(error)
@@ -74,12 +77,12 @@ export function AppointmentsPage({ current }: { current: Membership }) {
               : undefined
           }
         >
-          <Field label="What is it for?" name="title" defaultValue={visit?.title} placeholder="Eye check-up" required maxLength={200} pattern=".*\S.*" autoComplete="off" />
-          <Field label="Date and time" hint="India time" name="starts_at" type="datetime-local" defaultValue={visit ? toInput(visit.starts_at) : ''} required />
-          <Field label="Doctor (optional)" name="doctor" defaultValue={visit?.doctor ?? ''} maxLength={120} autoComplete="off" />
-          <Field label="Place (optional)" name="location" defaultValue={visit?.location ?? ''} maxLength={200} autoComplete="off" />
-          <PersonSelect label="Who is going along?" name="companion" value={visit?.companion_id} nobody="Not decided yet" />
-          <TextArea label="Notes (optional)" hint="Things to bring or ask" name="notes" defaultValue={visit?.notes ?? ''} maxLength={2000} />
+          <Field label={t('whatFor')} name="title" defaultValue={visit?.title} placeholder={t('visitExample')} required maxLength={200} pattern=".*\S.*" autoComplete="off" />
+          <Field label={t('dateTime')} hint={t('indiaTime')} name="starts_at" type="datetime-local" defaultValue={visit ? toInput(visit.starts_at) : ''} required />
+          <Field label={t('doctor')} name="doctor" defaultValue={visit?.doctor ?? ''} maxLength={120} autoComplete="off" />
+          <Field label={t('place')} name="location" defaultValue={visit?.location ?? ''} maxLength={200} autoComplete="off" />
+          <PersonSelect label={t('whoGoing')} name="companion" value={visit?.companion_id} nobody={t('notDecided')} />
+          <TextArea label={t('notes')} hint={t('bringOrAsk')} name="notes" defaultValue={visit?.notes ?? ''} maxLength={2000} />
         </RecordForm>
       </>
     )
@@ -88,25 +91,31 @@ export function AppointmentsPage({ current }: { current: Membership }) {
   const days = (visits: Appointment[]) => (
     <div className="space-y-5">
       {groupByDay(visits, (v) => v.starts_at).map(({ day, items }) => (
-        <section key={day} className="animate-rise">
-          <h3 className="mb-2 font-semibold text-muted">{formatDay(items[0].starts_at)}</h3>
-          <ul className="card divide-y divide-line rounded-2xl">
+        <section key={day} className="animate-rise grid grid-cols-[auto_minmax(0,1fr)] gap-x-4">
+          <DateLeaf parts={dateParts(items[0].starts_at)} className="bg-accent text-page" />
+          <div>
+          {/* The leaf already has the date; only today and its neighbours need a word. */}
+          <h3 className={[t('today'), t('tomorrow'), t('yesterday')].includes(formatDay(items[0].starts_at)) ? 'mb-2 font-semibold text-accent' : 'sr-only'}>{formatDay(items[0].starts_at)}</h3>
+          <ul className="card divide-y divide-line rounded-3xl">
             {items.map((visit) => (
-              <li key={visit.id} className="flex items-start justify-between gap-3 px-5 py-4">
+              <li key={visit.id} className="flex items-start justify-between gap-x-3 px-5 py-4 max-sm:flex-col max-sm:pb-1">
                 <div className="min-w-0 wrap-break-word">
-                  <p className="font-semibold">{formatTime(visit.starts_at)}, {visit.title}</p>
+                  <p className="font-display text-2xl leading-tight font-bold">{visit.title}</p>
+                  <p className="mt-0.5 font-semibold">{formatTime(visit.starts_at)}</p>
                   {(visit.doctor || visit.location) && (
-                    <p className="flex items-center gap-2 text-muted"><Icon name="visits" className="size-5 shrink-0 text-accent" />{[visit.doctor, visit.location].filter(Boolean).join(', ')}</p>
+                    <p className="text-muted">{[visit.doctor, visit.location].filter(Boolean).join(', ')}</p>
                   )}
-                  <p className="text-muted">
-                    {visit.companion_id ? `${nameOf(visit.companion_id)} is going along` : 'Nobody going along yet'}
+                  <p className="mt-2 flex items-center gap-2 font-medium">
+                    {visit.companion_id && <Avatar id={visit.companion_id} name={nameOf(visit.companion_id)} className="size-6 text-sm" />}
+                    {visit.companion_id ? t('isGoing', { name: nameOf(visit.companion_id) }) : t('nobodyGoing')}
                   </p>
-                  {visit.notes && <p className="mt-1 whitespace-pre-line">{visit.notes}</p>}
+                  {visit.notes && <p className="mt-2 whitespace-pre-line text-muted">{visit.notes}</p>}
                 </div>
                 <EditLink of={visit.title} onClick={() => setEditing(visit)} />
               </li>
             ))}
           </ul>
+          </div>
         </section>
       ))}
     </div>
@@ -114,21 +123,21 @@ export function AppointmentsPage({ current }: { current: Membership }) {
 
   return (
     <>
-      <PageHeader title="Visits" action="Add a visit" onAction={() => setEditing('new')} />
+      <PageHeader icon="visits" title={t('visits')} action={t('addVisit')} onAction={() => setEditing('new')} />
       <div className="space-y-8">
-        {failed && <ErrorNote>We couldn’t load the latest visits. Check your connection and refresh the page.</ErrorNote>}
+        {failed && <ErrorNote>{t('loadFailed')}</ErrorNote>}
         {!data ? (
-          !failed && <p role="status" className="text-muted">Loading visits…</p>
+          !failed && <p role="status" className="text-muted">{t('loading')}</p>
         ) : (
           <>
             {data.upcoming.length ? (
               days(data.upcoming)
             ) : (
-              <p className="card animate-rise rounded-2xl p-5">Nothing coming up. Add doctor’s appointments and check-ups here.</p>
+              <p className="card animate-rise rounded-3xl p-6 text-lg font-medium">{t('noVisits')}</p>
             )}
             {data.past.length > 0 && (
               <details>
-                <summary className="min-h-12 cursor-pointer text-xl font-semibold">Past visits</summary>
+                <summary className="min-h-12 font-display cursor-pointer text-2xl font-bold">{t('pastVisits')}</summary>
                 <div className="mt-3">{days(data.past)}</div>
               </details>
             )}

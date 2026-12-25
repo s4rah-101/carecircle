@@ -39,7 +39,7 @@ export function piecesFor({ done, pending, visits, updates, loadedAt }: Dashboar
       id: task.id, kind: 'task', title: task.title, closed: true, by: task.completed_by, when: task.completed_at, loose: false,
     })),
     ...updates.filter((note) => Date.parse(note.created_at) >= today && mine(note.author_id)).map((note): Piece => ({
-      id: note.id, kind: 'note', title: 'A note', closed: true, by: note.author_id, when: note.created_at, loose: false,
+      id: note.id, kind: 'note', title: '', closed: true, by: note.author_id, when: note.created_at, loose: false,
     })),
   ]
   const all = [...open, ...closed]

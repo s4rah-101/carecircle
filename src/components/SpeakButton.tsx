@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { LANGUAGES, useLanguage } from '../lib/language'
+import { chooseSpeaking, LANGUAGES, useSpeaking, useT, type Key } from '../lib/language'
 import { Icon } from './Icon'
 import { LanguagePicker } from './LanguagePicker'
 
@@ -17,17 +17,18 @@ type Recognition = {
 }
 type Browser = { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }
 
-const PROBLEMS: Record<string, string> = {
-  'not-allowed': 'The microphone is blocked. Allow it in your browser’s address bar, then try again.',
-  'audio-capture': 'We couldn’t find a microphone.',
-  'no-speech': 'We didn’t hear anything. Try again, a little closer.',
+const PROBLEMS: Record<string, Key> = {
+  'not-allowed': 'micBlocked',
+  'audio-capture': 'noMic',
+  'no-speech': 'heardNothing',
 }
 
 /** Turns speech into text in a box, where it can be checked and changed before saving. */
 export function SpeakButton({ target }: { target: RefObject<HTMLTextAreaElement | null> }) {
-  const [language] = useLanguage()
+  const t = useT()
+  const language = useSpeaking()
   const [listening, setListening] = useState(false)
-  const [problem, setProblem] = useState('')
+  const [problem, setProblem] = useState<Key | null>(null)
   const recognition = useRef<Recognition>(null)
 
   function drop() {
@@ -52,7 +53,7 @@ export function SpeakButton({ target }: { target: RefObject<HTMLTextAreaElement 
 
   const { SpeechRecognition, webkitSpeechRecognition } = window as unknown as Browser
   const Recogniser = SpeechRecognition ?? webkitSpeechRecognition
-  if (!Recogniser) return <p className="text-sm text-muted">To speak instead of typing, open CareCircle in Chrome.</p>
+  if (!Recogniser) return <p className="text-sm text-muted">{t('speakChrome')}</p>
 
   function start() {
     const box = target.current!
@@ -75,18 +76,18 @@ export function SpeakButton({ target }: { target: RefObject<HTMLTextAreaElement 
       written = box.value
       box.dispatchEvent(new Event('input', { bubbles: true }))
     }
-    next.onerror = ({ error }) => setProblem(PROBLEMS[error] ?? 'Speech isn’t working right now. You can still type.')
+    next.onerror = ({ error }) => setProblem(PROBLEMS[error] ?? 'speechFailed')
     next.onend = () => {
       recognition.current = null
       setListening(false)
     }
-    setProblem('')
+    setProblem(null)
     try {
       next.start()
       recognition.current = next
       setListening(true)
     } catch {
-      setProblem('Speech isn’t working right now. You can still type.')
+      setProblem('speechFailed')
     }
   }
 
@@ -100,12 +101,12 @@ export function SpeakButton({ target }: { target: RefObject<HTMLTextAreaElement 
           className={`inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold transition duration-200 active:scale-95 ${listening ? 'animate-listen bg-accent text-page' : 'border border-line bg-panel hover:bg-panel-strong'}`}
         >
           <Icon name="mic" className="size-6" />
-          {listening ? 'Listening… tap to stop' : 'Speak'}
+          {t(listening ? 'listening' : 'speak')}
         </button>
-        <LanguagePicker label="Language you are speaking" disabled={listening} />
+        <LanguagePicker label={t('speakingIn')} value={language} onChange={chooseSpeaking} disabled={listening} />
       </div>
       <p role="status" className={problem ? 'text-alert' : 'text-sm text-muted'}>
-        {problem || 'Check the words before saving. Your browser’s speech service turns your voice into text.'}
+        {t(problem ?? 'speakHint')}
       </p>
     </div>
   )

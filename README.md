@@ -20,7 +20,13 @@ Supabase moves its dashboard menus around now and then, so names may differ slig
     npm install
     npm run dev
 
-## Deploy (Vercel)
+## Live site (GitHub Pages)
+
+https://s4rah-101.github.io/carecircle/
+
+It serves the `gh-pages` branch, which holds only the built files. To update it, run `npm run build:pages` with `.env.local` in place, then commit the contents of `dist` to that branch and push. Pushing to `main` does not change the site. In a fork, change `/carecircle/` in that script to the repository's name.
+
+## Deploy elsewhere (Vercel)
 
 1. Put the project in a GitHub repository. `.env.local` is ignored, so it stays on your computer.
 2. In Vercel, import that repository. It detects Vite by itself.
@@ -68,19 +74,26 @@ Journal text, first names and roles are sent to Google. On Gemini's free tier Go
 
 ## The circle
 
-Home is one circle (`src/components/Home.tsx`, drawn by `Ring.tsx`), and it is the app's only illustration.
+Home is one circle (`src/components/Home.tsx`, drawn by `Ring.tsx`) beside a few large tiles: the next visit, CarePulse, today's memory question and the page to show the elder.
 
 - **Gaps** are open tasks, and visits nobody is going to yet. Overdue or unclaimed ones are thin threads.
 - **Coloured pieces** are tasks finished and notes written today, in the colour of whoever did them. `piecesFor` in `src/lib/ring.ts` decides what is shown.
+- **Badges** on the pieces carry a person's initial, or a plus while nobody has it. They are outlines until the piece is done.
 - **Sliding** around the circle shows each piece in the centre. **Holding** the button finishes a task. With a keyboard or screen reader, each piece is a button and one press is enough.
 - **Caregivers** see only their own pieces. Family members see everyone's.
 - When nothing is left, the pieces join up. It shows what the family does, never anyone's health.
 - **Show** opens `/together`, a large screen for the person being cared for. Journal notes are left out of it on purpose.
 
+Each page has its own colour, set in `AppShell.tsx` and used by its banner and buttons. Headings are in Baloo, a family drawn for every script we use; a browser downloads only the script on screen.
+
 All movement stops for anyone whose device is set to reduce motion.
 
 ## Voice, languages and the memory book
 
-- **Speak** uses the browser's own speech recognition (best in Chrome), in English, Hindi or Gujarati. The browser's provider processes the audio; CareCircle stores only the text someone saves.
-- **CarePulse in Hindi or Gujarati** translates the English summary, because the medical-wording checks only understand English. A translation is refused as a whole if a line is missing, in the wrong script, or adds medical wording. **Listen** reads it aloud if the device has a voice for that language.
+- **The whole app** is in English, Hindi, Gujarati, Marathi, Bengali, Punjabi, Tamil, Telugu, Kannada and Malayalam. It starts in the phone's language, and the login page shows every language in its own script. After that the menu at the top changes it. The choice stays on that device.
+- The words are in `src/locales`, one file per language. TypeScript refuses a file with a missing phrase. To add a language, add its file, one line in `src/lib/language.ts` and one in `supabase/functions/carepulse/core.ts`.
+- **The translations are a first draft.** Have a fluent speaker read each one before real families use it.
+- What people type (tasks, notes, visits, memories) stays in the language they wrote it in. Only CarePulse summaries are translated.
+- **Speak** uses the browser's own speech recognition (best in Chrome), in any of the ten languages. The browser's provider processes the audio; CareCircle stores only the text someone saves.
+- **CarePulse in your language** translates the English summary, because the medical-wording checks only understand English. A translation is refused as a whole if a line is missing, in the wrong script, or adds medical wording. **Listen** reads it aloud if the device has a voice for that language.
 - **The memory book** (`stories` table, `supabase/migrations/0003_stories.sql`) keeps answers to one question a day. The AI never receives it.

@@ -16,7 +16,6 @@ export type CarePulse = {
   translations?: Partial<Record<Translated, Translation>>
 }
 
-export type Translated = 'hi' | 'gu'
 export type Translation = { journal: string[]; review: string[] }
 
 export type Entry = {
@@ -149,12 +148,21 @@ export function writeUp(reply: string | null, entries: Entry[]): CarePulse {
 // Translation. The checks above only understand English, so a summary is always
 // written and checked in English first, and only its approved lines are translated.
 
+// `claims` are the words for diagnosis, emergency, serious, immediately, advice and symptom.
 const LANGUAGE = {
   hi: { name: 'Hindi', script: /\p{Script=Devanagari}/gu, claims: /निदान|आपात|गंभीर|तुरंत|सलाह|लक्षण/ },
   gu: { name: 'Gujarati', script: /\p{Script=Gujarati}/gu, claims: /નિદાન|કટોકટી|ગંભીર|તાત્કાલિક|સલાહ|લક્ષણ/ },
+  mr: { name: 'Marathi', script: /\p{Script=Devanagari}/gu, claims: /निदान|आपत्काल|आणीबाणी|गंभीर|ताबडतोब|सल्ला|लक्षण/ },
+  bn: { name: 'Bengali', script: /\p{Script=Bengali}/gu, claims: /রোগ নির্ণয়|জরুরি|গুরুতর|অবিলম্বে|পরামর্শ|লক্ষণ|উপসর্গ/ },
+  pa: { name: 'Punjabi', script: /\p{Script=Gurmukhi}/gu, claims: /ਨਿਦਾਨ|ਐਮਰਜੈਂਸੀ|ਗੰਭੀਰ|ਤੁਰੰਤ|ਸਲਾਹ|ਲੱਛਣ/ },
+  ta: { name: 'Tamil', script: /\p{Script=Tamil}/gu, claims: /நோயறிதல்|அவசர|தீவிர|உடனடி|ஆலோசனை|அறிகுறி/ },
+  te: { name: 'Telugu', script: /\p{Script=Telugu}/gu, claims: /రోగ నిర్ధారణ|అత్యవసర|తీవ్ర|వెంటనే|సలహా|లక్షణ/ },
+  kn: { name: 'Kannada', script: /\p{Script=Kannada}/gu, claims: /ರೋಗನಿರ್ಣಯ|ತುರ್ತು|ಗಂಭೀರ|ತಕ್ಷಣ|ಸಲಹೆ|ಲಕ್ಷಣ/ },
+  ml: { name: 'Malayalam', script: /\p{Script=Malayalam}/gu, claims: /രോഗനിർണയ|അടിയന്തര|ഗുരുതര|ഉടനടി|ഉപദേശ|ലക്ഷണ/ },
 }
 
-export const isTranslated = (value: unknown): value is Translated => value === 'hi' || value === 'gu'
+export type Translated = keyof typeof LANGUAGE
+export const isTranslated = (value: unknown): value is Translated => typeof value === 'string' && Object.hasOwn(LANGUAGE, value)
 
 export const translateInstructions = (language: Translated) => `You translate short lines from a family's care summary into ${LANGUAGE[language].name}.
 

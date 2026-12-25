@@ -8,9 +8,18 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run --no-file-parallelism"
+    "test": "vitest run --no-file-parallelism",
+    "build:pages": "tsc -b && vite build --base=/carecircle/ && node scripts/pages.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/baloo-bhai-2": "^5.3.1",
+    "@fontsource-variable/baloo-chettan-2": "^5.3.1",
+    "@fontsource-variable/baloo-da-2": "^5.3.1",
+    "@fontsource-variable/baloo-paaji-2": "^5.3.1",
+    "@fontsource-variable/baloo-tamma-2": "^5.3.1",
+    "@fontsource-variable/baloo-tammudu-2": "^5.3.1",
+    "@fontsource-variable/baloo-thambi-2": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",

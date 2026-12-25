@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from './auth'
+import { useT } from './language'
 import { supabase } from './supabase'
 import { useOnReturn } from './useRecords'
 import type { CareCircle, Member, Membership, Role } from './types'
@@ -17,7 +18,7 @@ type CircleState = {
   colourOf: (userId: string | null) => string
 }
 
-const COLOURS = ['#f4bd78', '#f08fa9', '#7fd0a8', '#7fb8ec', '#b9a3f2', '#e8e07f']
+const COLOURS = ['#ffc56e', '#ff9fb5', '#8ee3b5', '#8fcbff', '#c9b2ff', '#f2ea86']
 const GONE = '#9aa0b8'
 
 const CircleContext = createContext<CircleState | null>(null)
@@ -50,6 +51,7 @@ async function fetchCircles(userId: string, wantedId: string | null) {
 }
 
 export function CircleProvider({ children }: { children: ReactNode }) {
+  const t = useT()
   const userId = useAuth().user!.id
   const storageKey = `carecircle:current:${userId}`
   const [state, setState] = useState<Omit<CircleState, 'reload' | 'nameOf' | 'colourOf'>>({
@@ -80,7 +82,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
 
   // People who have left are no longer visible to us, so their name is unknown.
   const nameOf = (id: string | null) =>
-    state.members.find((m) => m.user_id === id)?.full_name ?? 'A former member'
+    state.members.find((m) => m.user_id === id)?.full_name ?? t('formerMember')
 
   const colourOf = (id: string | null) => {
     const place = state.members.findIndex((m) => m.user_id === id)

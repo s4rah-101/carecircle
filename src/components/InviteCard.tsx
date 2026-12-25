@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Button, ErrorNote } from './ui'
+import { useT } from '../lib/language'
 
 /** Coordinator only; the database refuses the code to anyone else. */
 export function InviteCard({ circleId }: { circleId: string }) {
+  const t = useT()
   const [code, setCode] = useState('')
   const [failed, setFailed] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -35,16 +37,16 @@ export function InviteCard({ circleId }: { circleId: string }) {
   }
 
   return (
-    <section className="card rounded-2xl p-5">
-      <h2 className="text-xl font-semibold">Invite family and caregivers</h2>
-      <p className="mt-1">They create an account, choose “Join a circle” and enter this code. Share it only with people you trust.</p>
+    <section className="card rounded-3xl p-6">
+      <h2 className="font-display text-2xl font-bold">{t('invite')}</h2>
+      <p className="mt-1">{t('inviteText')}</p>
       {failed ? (
-        <div className="mt-4"><ErrorNote>We couldn’t load the code. Refresh the page to try again.</ErrorNote></div>
+        <div className="mt-4"><ErrorNote>{t('loadFailed')}</ErrorNote></div>
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          <span className="min-h-9 text-3xl font-semibold tracking-widest select-all">{code || '…'}</span>
+          <span className="min-h-9 rounded-2xl bg-field px-4 py-2 text-3xl font-bold tracking-widest text-accent select-all">{code || '…'}</span>
           <Button look="quiet" disabled={!code} onClick={copy}>
-            <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
+            <span aria-live="polite">{t(copied ? 'copied' : 'copyCode')}</span>
           </Button>
         </div>
       )}

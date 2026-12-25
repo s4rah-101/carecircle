@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useT } from '../lib/language'
 
 const BUTTON = {
   primary: 'bg-accent text-page hover:brightness-110',
@@ -7,7 +8,7 @@ const BUTTON = {
 }
 
 export function buttonClass(look: keyof typeof BUTTON = 'primary') {
-  return `inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition duration-200 active:scale-97 disabled:pointer-events-none disabled:opacity-60 ${BUTTON[look]}`
+  return `inline-flex min-h-12 items-center justify-center rounded-full px-6 text-center font-bold transition duration-200 active:scale-97 disabled:pointer-events-none disabled:opacity-60 ${BUTTON[look]}`
 }
 
 export function Button({
@@ -18,7 +19,7 @@ export function Button({
   return <button className={`${buttonClass(look)} ${className}`} {...props} />
 }
 
-const INPUT = 'mt-1 min-h-12 w-full rounded-xl border border-muted/60 bg-field px-4'
+const INPUT = 'mt-1 min-h-12 w-full rounded-2xl border-2 border-panel-strong bg-field px-4 transition-colors hover:border-gap focus:border-accent'
 
 function Label({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -74,6 +75,7 @@ export function ConfirmButton({
   confirmLabel: string
   onConfirm: () => Promise<void>
 }) {
+  const t = useT()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -104,7 +106,7 @@ export function ConfirmButton({
           {confirmLabel}
         </Button>
         <Button look="quiet" autoFocus disabled={busy} onClick={() => setAsking(false)}>
-          Cancel
+          {t('cancel')}
         </Button>
       </div>
     </div>

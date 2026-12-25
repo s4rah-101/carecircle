@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useT } from '../lib/language'
 
 /** What opens when something on Home is opened. Escape, Close or a tap outside puts it away. */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const t = useT()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current!
@@ -21,7 +23,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     >
       <div className="p-4 sm:p-6">
         <div className="mb-3 flex justify-end">
-          <button onClick={onClose} className="min-h-11 rounded-full border border-line bg-panel-strong px-5 font-semibold transition hover:brightness-125 active:scale-95">Close</button>
+          <button onClick={onClose} className="min-h-11 rounded-full border border-line bg-panel-strong px-5 font-semibold transition hover:brightness-125 active:scale-95">{t('close')}</button>
         </div>
         {children}
       </div>
