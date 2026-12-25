@@ -6,6 +6,8 @@ She speaks one line in her own language. The AI turns everyone's notes into a sh
 
 **Live demo:** https://s4rah-101.github.io/carecircle/
 
+**Demo video (under 2 minutes):** https://s4rah-101.github.io/carecircle/demo.mp4 (recorded on a test copy of the app, with a made-up family and a CarePulse summary Gemini wrote earlier)
+
 Built for Hack4Hack Code Clash 2026, Round 2: AI for Bharat.
 
 ## Try it in two minutes
