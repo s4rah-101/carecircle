@@ -35,8 +35,8 @@ Reset on the day of the demo, not the day before, so that "today" is right.
 | 1:40 | **Sarah's tab** | Refresh. Their two pieces are in the circle: pause here. Slide slowly over the thin ones, the overdue bill and the visit nobody is going to. Then press **Papa's day** and **Update summary** |
 | 2:00 | Sarah, same panel, **This week** | Point at **Worth reading in full**. Tap a line to open the original note. Then close the panel, choose the language you prepared in the menu at the top (the whole app changes), and open the same panel again |
 | 2:20 | Slide 5, CarePulse | Speak |
-| 2:45 | Slides 6 and 7, the screenshots | If the live demo worked, click straight past them |
-| 2:47 | Slide 8, close | Speak, and leave it up during questions: it has the live link and a code to scan |
+| 2:45 | Slides 6 to 11 | Click straight past them: they are for questions, or for a longer slot |
+| 2:47 | Slide 12, close | Speak, and leave it up during questions: it has the live link and a code to scan |
 
 Meena's note, ready to paste:
 
@@ -58,8 +58,8 @@ What to say during the demo:
 
 - After Rahul's piece closes, open **Visits** in his tab, edit **Physiotherapy session**, and choose him to go along. When Sarah refreshes, that gap is gone. (30 seconds)
 - Press **Show Papa**. "This is the only screen Papa sees. Every colour is someone who is there for him, and to him the circle is always whole." Then point at the day's question: "One question a day, and his answers become his memory book." (30 seconds)
-- After slide 5, show slide 9, How it works. (45 seconds)
-- Stop on slides 6 and 7, the screenshots. (15 seconds)
+- After slide 5, show slide 6, the features. Later show slide 9, How it works, and slide 10, Tech stack. (45 seconds)
+- Stop on slide 11, What we would add next. (15 seconds)
 
 ## If something goes wrong
 
@@ -67,7 +67,7 @@ What to say during the demo:
 - **The AI doesn't answer:** the earlier summary stays on screen. Say so, it is a feature.
 - **Speak doesn't work, or gets words wrong:** type the note. It needs the internet, a microphone and a fairly quiet room.
 - **A translation fails:** the English stays on screen. Press the translate button under the summary in a minute.
-- **No internet, or a page won't load:** play the backup video, or talk through the screenshots on slides 6 and 7.
+- **No internet, or a page won't load:** play the backup video, or talk through the screenshots on slides 7 and 8.
 
 ## Record the backup video
 
